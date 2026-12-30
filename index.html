@@ -642,23 +642,23 @@ table th,table td{border-color:var(--edge)}
   </div>
 </div>
 
-<div class="overlay welcome" id="loginOverlay">
+<div class="overlay welcome hide" id="loginOverlay">
   <div class="pick welcome">
-    <div class="wbadge"><img src="icon-192.png" alt="تحدّي الذكر"></div>
+    <div class="wbadge"><img src="icon-192.png?v=2" alt="تحدّي الذكر"></div>
     <h3>تحدّي الذكر</h3>
-    <div class="wsub">الاستعاذة · آية الكرسي · تاج الذكر · الصلاة على النبي</div>
-    <div class="wnames"><span class="pill ib">إبراهيم</span><span class="x">×</span><span class="pill hg">د. هاجر</span></div>
+    <div class="wsub">الاستعاذة · آية الكرسي · تاج الذكر · الصلاة على النبي · الاستغفار · سبحان الله · الحمد لله · الله أكبر · لا حول ولا قوة إلا بالله</div>
+    <div class="wnames"><span class="pill ib">د. إبراهيم</span><span class="x">×</span><span class="pill hg">د. هاجر</span></div>
     <p class="whint">اكتب إيميلك عشان نعرف مكانك في التحدّي</p>
     <input id="emailInput" type="email" inputmode="email" placeholder="name@gmail.com" autocomplete="email">
     <button class="main" id="loginBtn">يلا نبدأ</button>
     <div class="err" id="loginErr"></div>
-    <div class="wfoot">١٠ أسابيع · صبح ومساء · أربع أذكار</div>
+    <div class="wfoot">٨ أسابيع · صبح ومساء · الأذكار تزيد كل أسبوع</div>
   </div>
 </div>
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 22:05";
+var BUILD = "2026-12-30 22:20";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -1386,6 +1386,7 @@ function initAddHome(){
   if (!state.today) state.today = todayKey();
   paintAll();
   if (!email) { askLogin(""); return; }
+  document.getElementById("loginOverlay").classList.add("hide");
   document.getElementById("loginOverlay").classList.add("hide");
   load();
 })();
