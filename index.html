@@ -331,8 +331,12 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .notelist li.empty{color:#7f9a94;font-size:13px}
 @keyframes toastIn{0%{opacity:0;transform:translateY(-14px) scale(.97)}100%{opacity:1;transform:none}}
 .figbox{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 2px}
-.fig{width:38px;height:38px;border-radius:50%;border:2px solid #ffd85e;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
-.figEm{font-size:20px}
+.fig{width:52px;height:66px;border-radius:12px;border:2px solid rgba(255,216,94,.5);background:linear-gradient(180deg,rgba(255,216,94,.10),rgba(0,0,0,.35));display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.fig img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+.figbox.sad .fig img{filter:grayscale(1) brightness(.6);transform:rotate(-5deg)}
+.figbox.sad .fig::after{content:"💧";position:absolute;top:-2px;left:2px;font-size:13px}
+.figEm{font-size:20px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.figEm svg,.pcEm svg,.danceFig svg{width:86%;height:86%;display:block}
 .figNm{font-size:10.5px;font-weight:900;margin-top:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .figEmpty{font-size:18px;opacity:.5}
 .figbox.lead .fig{animation:leadBounce 1.6s ease-in-out infinite;box-shadow:0 0 16px rgba(255,216,94,.55)}
@@ -340,9 +344,9 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .pickGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .pickCard{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border-radius:16px;border:2px solid #1e3b46;background:#0b1a21;min-width:0}
 .pickCard.on{border-color:#2bd489;box-shadow:0 0 0 2px rgba(43,212,137,.25), 0 0 18px rgba(43,212,137,.25)}
-.pcEm{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px}
+.pcImg{width:100%;height:108px;object-fit:contain;object-position:bottom;display:block}
 .pcNm{font-size:12.5px;font-weight:900;text-align:center;line-height:1.3}
-.danceFig{display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;border:3px solid #ffd85e;font-size:44px;margin:0 auto 6px;animation:dance 1.1s ease-in-out infinite}
+.danceFig{display:block;width:154px;height:200px;object-fit:contain;object-position:bottom;margin:0 auto 6px;animation:dance 1.1s ease-in-out infinite;filter:drop-shadow(0 0 18px var(--cc,#ffd85e))}
 @keyframes dance{0%,100%{transform:translateY(0) rotate(-6deg) scale(1)}25%{transform:translateY(-8px) rotate(6deg) scale(1.06)}50%{transform:translateY(0) rotate(-4deg) scale(1)}75%{transform:translateY(-6px) rotate(4deg) scale(1.04)}}
 .celeCharNm{font-size:13px;font-weight:900;color:#ffd85e;margin-bottom:4px}
 /* motion */
@@ -1440,15 +1444,16 @@ paintNotifState();
 <script>
 /* ===== FIGHTERS ===== */
 var CHARS = [
-  { id: "saqr",  nm: "صقر الصحراء",  em: "🦅", c: "#ffd85e", c2: "#8a6a12" },
-  { id: "fares", nm: "فارس النيل",   em: "🐎", c: "#5ff0a6", c2: "#0f7a4d" },
-  { id: "asad",  nm: "أسد الكنانة",  em: "🦁", c: "#ffb347", c2: "#a35a10" },
-  { id: "namer", nm: "نمر سيناء",    em: "🐯", c: "#ff9f43", c2: "#8a4a05" },
-  { id: "zeeb",  nm: "ذئب الجبل",    em: "🐺", c: "#b0c4d4", c2: "#3f5666" },
-  { id: "hilal", nm: "هلال البدور",  em: "🌙", c: "#c9a6ff", c2: "#5c2f92" },
-  { id: "najm",  nm: "نجم السهارى",  em: "⭐", c: "#ffe066", c2: "#a3800a" },
-  { id: "nakhl", nm: "نخلة الصبر",   em: "🌴", c: "#7dffc0", c2: "#0c6b45" }
+  { id:"ryu",     nm:"Ryu",     c:"#d63a2f" },
+  { id:"ken",     nm:"Ken",     c:"#e03a3a" },
+  { id:"chunli",  nm:"Chun-Li", c:"#ffd85e" },
+  { id:"guile",   nm:"Guile",   c:"#3fae5a" },
+  { id:"zangief", nm:"Zangief", c:"#e6b422" },
+  { id:"blanka",  nm:"Blanka",  c:"#4fb356" },
+  { id:"cammy",   nm:"Cammy",   c:"#2f6fd0" },
+  { id:"dhalsim", nm:"Dhalsim", c:"#e07b22" }
 ];
+function charImg(ch){ return ch.id + ".webp"; }
 function charOf(p){
   var id = (state.chars && state.chars[p]) || "";
   for (var i = 0; i < CHARS.length; i++) if (CHARS[i].id === id) return CHARS[i];
@@ -1461,8 +1466,7 @@ function charById(id){
 
 function figHtml(ch, size){
   if (!ch) return '<span class="figEmpty">؟</span>';
-  return '<span class="fig" style="background:radial-gradient(circle at 35% 30%,' + ch.c + '33,' + ch.c2 + '55);border-color:' + ch.c + '">' +
-         '<span class="figEm">' + ch.em + '</span></span>' +
+  return '<span class="fig"><img src="' + charImg(ch) + '" alt="' + ch.nm + '" loading="lazy"></span>' +
          '<span class="figNm" style="color:' + ch.c + '">' + ch.nm + '</span>';
 }
 
@@ -1476,7 +1480,10 @@ paintArena = function(){
     if (!host) return;
     var ch = charOf(pair[0]);
     host.innerHTML = figHtml(ch, 1);
-    host.classList.toggle("lead", (pair[0] === "ibrahim" ? ib > hg : hg > ib));
+    var ahead = (pair[0] === "ibrahim" ? ib > hg : hg > ib);
+    var behind = (pair[0] === "ibrahim" ? ib < hg : hg < ib);
+    host.classList.toggle("lead", ahead);
+    host.classList.toggle("sad", behind);
   });
 };
 
@@ -1487,7 +1494,7 @@ function openPicker(){
   CHARS.forEach(function(c){
     var sel = (state.chars && state.chars[me] === c.id) ? " on" : "";
     html += '<button class="pickCard' + sel + '" data-char="' + c.id + '" style="border-color:' + c.c + '55">' +
-      '<span class="pcEm" style="background:radial-gradient(circle at 35% 30%,' + c.c + '33,' + c.c2 + '55)">' + c.em + '</span>' +
+      '<img class="pcImg" src="' + charImg(c) + '" alt="' + c.nm + '" loading="lazy">' +
       '<span class="pcNm" style="color:' + c.c + '">' + c.nm + '</span></button>';
   });
   host.innerHTML = html;
@@ -1526,7 +1533,7 @@ showCelebration = function(){
   var ch = charOf(me) || CHARS[0];
   var host = document.getElementById("celeFig");
   if (host){
-    host.innerHTML = '<span class="danceFig" style="background:radial-gradient(circle at 35% 30%,' + ch.c + '44,' + ch.c2 + '66);border-color:' + ch.c + '">' + ch.em + '</span>';
+    host.innerHTML = '<img class="danceFig" src="' + charImg(ch) + '" alt="' + ch.nm + '" style="--cc:' + ch.c + '">';
   }
   var nm = document.getElementById("celeCharName");
   if (nm) nm.textContent = ch.nm;
