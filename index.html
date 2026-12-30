@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>تحدّي الذكر — إبراهيم × د. هاجر</title>
+<meta name="theme-color" content="#12202a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#16211b; --muted:#6c6a5e; --line:#e6dcc4; --card:#fffdf7; --bg:#f6f2e7;
+  --ib:#12724a; --ib2:#0c4d32; --hg:#6b3fa0; --hg2:#4a2a72;
+  --gold:#c9a227; --gold2:#fff8e1;
+  --arena:#101b24; --arena2:#1b2c38;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;max-width:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:18px; line-height:1.45; overflow-x:clip;
+  padding:0 0 calc(18px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:620px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 12px 0}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.hide{display:none !important}
+
+/* header */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:2px 2px 8px}
+.top h1{font-size:20px;margin:0;color:var(--ib2);font-weight:900;line-height:1.2}
+.top .sub{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.date{font-size:12.5px;color:var(--muted);text-align:left;line-height:1.4;font-weight:700;flex:0 0 auto}
+.wk{display:inline-block;margin-top:3px;background:var(--gold2);border:1px solid #ecdba0;color:#7a6110;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800}
+
+/* arena */
+.arena{background:linear-gradient(160deg,var(--arena),var(--arena2));border-radius:20px;padding:12px 10px 10px;margin-bottom:10px;color:#fff;box-shadow:0 8px 22px rgba(12,30,22,.18)}
+.vsrow{display:flex;align-items:stretch;gap:6px}
+.side{flex:1 1 0;min-width:0;text-align:center;padding:2px 2px 0}
+.side .nm{font-size:16px;font-weight:900;line-height:1.25;word-break:break-word}
+.side .big{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1.05;margin-top:2px}
+.side .of{font-size:11.5px;opacity:.75;font-weight:700}
+.side .mini{height:8px;border-radius:999px;background:rgba(255,255,255,.16);margin-top:6px;overflow:hidden}
+.side .mini i{display:block;height:100%;width:0;border-radius:999px;transition:width .35s ease}
+.side.ib .nm,.side.ib .big{color:#5ff0a6}
+.side.ib .mini i{background:linear-gradient(90deg,#38d98a,#0f7a4d)}
+.side.hg .nm,.side.hg .big{color:#c9a6ff}
+.side.hg .mini i{background:linear-gradient(90deg,#b98cff,#6b3fa0)}
+.vs{flex:0 0 44px;display:flex;align-items:center;justify-content:center}
+.vs b{font-size:15px;font-weight:900;color:#ffd85e;border:2px solid rgba(255,216,94,.45);border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(255,216,94,.08)}
+.tug{display:flex;height:16px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.14);margin-top:10px;position:relative}
+.tug i{display:block;height:100%;transition:width .4s ease}
+.tug .tib{background:linear-gradient(90deg,#0f7a4d,#4be09b)}
+.tug .thg{background:linear-gradient(90deg,#b98cff,#5c2f92)}
+.tug .mid{position:absolute;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.55);left:50%}
+.ahead{text-align:center;font-size:13px;font-weight:800;margin-top:8px;color:#ffe9a8}
+.ahead .n{color:#fff}
+
+/* session switch */
+.sess{display:flex;gap:7px;margin-bottom:9px}
+.sess button{flex:1;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:11px 4px;font-size:16px;font-weight:800;color:var(--muted)}
+.sess button.on{background:var(--ib2);border-color:var(--ib2);color:#fff}
+.sess button small{display:block;font-size:11px;font-weight:700;opacity:.8}
+
+/* dhikr card */
+.dcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:10px}
+.dhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.dhead .t{font-size:17px;font-weight:900;color:var(--ib2)}
+.dhead .c{font-size:22px;font-weight:900;color:var(--ib)}
+.dhead .c small{font-size:13px;color:var(--muted);font-weight:700}
+.dbar{height:10px;background:#efe9d6;border-radius:999px;overflow:hidden;margin:7px 0 8px}
+.dbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#1f9a63,#0c4d32);transition:width .35s ease}
+.dtxt{font-size:16px;line-height:1.95;font-weight:600;color:#2b3a31;text-align:center;background:#fbf7e8;border:1px solid #efe5cb;border-radius:14px;padding:9px 10px;margin-bottom:8px}
+.dtxt.long{max-height:104px;overflow:hidden;position:relative}
+.dtxt.long:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,rgba(251,247,232,0),#fbf7e8)}
+.more{display:block;width:100%;text-align:center;font-size:12.5px;font-weight:800;color:var(--ib2);margin:-4px 0 8px;text-decoration:underline}
+.addrow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:7px}
+.addrow button{background:var(--ib);color:#fff;border-radius:14px;padding:13px 2px;font-size:18px;font-weight:900;line-height:1}
+.addrow button:active{transform:scale(.96)}
+.manrow{display:flex;gap:6px;flex-wrap:wrap}
+.manrow input{flex:1 1 100%;border:2px solid var(--line);border-radius:14px;padding:11px 10px;font-size:18px;font-weight:800;text-align:center;background:#fffdf7;color:var(--ink);font-family:inherit}
+.manrow button{flex:1 1 0;min-width:0;border-radius:14px;padding:12px 4px;font-size:14.5px;font-weight:900;white-space:nowrap}
+.manrow .inc{background:#1f7a4d;color:#fff}
+.manrow .set{background:#fff;border:2px solid #b9d3c6;color:#0c4d32}
+.manrow .undo{background:#fff;border:2px solid #e7c9c3;color:#a13b2b}
+.manrow button:disabled{opacity:.45}
+
+/* generic card */
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:10px}
+.card h2{font-size:15.5px;margin:0 0 8px;color:var(--ib2);font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 span{font-size:12px;color:var(--muted);font-weight:700}
+.card h2 button{font-size:12px;color:var(--ib2);font-weight:900;text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 4px;text-align:center;border-bottom:1px solid #f0e9d6}
+th{color:var(--muted);font-size:11.5px;font-weight:800}
+td.d{text-align:right;font-weight:800;color:#3a4a40;white-space:nowrap;font-size:12.5px}
+tr.today td{background:#fbf7e8}
+tr.cur td{background:#eef7f1;font-weight:900}
+.rowEdit{font-size:12px;color:#a13b2b;font-weight:900;text-decoration:underline}
+.audit{list-style:none;margin:0;padding:0;font-size:13px}
+.audit li{border-bottom:1px solid #f0e9d6;padding:7px 0;line-height:1.5}
+.audit li b{font-weight:900}
+.audit li small{color:var(--muted);font-weight:700}
+.foot{text-align:center;font-size:11.5px;color:#9a988a;margin-top:10px;line-height:1.5}
+.sync{font-size:11.5px;color:#9a988a;text-align:center;margin-top:6px;min-height:14px}
+.meout{font-size:12px;color:var(--muted);font-weight:700;text-align:center;margin-top:4px;line-height:1.7}
+.meout button{color:#a13b2b;font-weight:900;font-size:12px;text-decoration:underline}
+.meout .em{direction:ltr;display:inline-block;font-weight:900;color:#0c4d32}
+
+/* overlays */
+.overlay{position:fixed;inset:0;background:rgba(16,32,26,.62);display:flex;align-items:flex-start;justify-content:center;padding:14px;z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pick{background:var(--card);border-radius:22px;padding:16px 14px;max-width:430px;width:100%;text-align:center;border:3px solid var(--ib);margin:auto}
+.pick h3{margin:0 0 4px;font-size:20px;color:var(--ib2)}
+.pick p{margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.6}
+.pick input,.pick select{width:100%;border:2px solid var(--line);border-radius:14px;padding:13px 10px;font-size:16px;font-family:inherit;background:#fffdf7;color:var(--ink);text-align:center;margin-bottom:7px}
+.pick input[type=email]{direction:ltr}
+.pick button.main{display:block;width:100%;margin-top:6px;padding:14px;border-radius:16px;font-size:17px;font-weight:900;background:var(--ib);color:#fff}
+.pick button.ghost{display:block;width:100%;margin-top:7px;padding:12px;border-radius:16px;font-size:15px;font-weight:800;background:#fff;border:2px solid #e7c9c3;color:#a13b2b}
+.pick .err{color:#a13b2b;font-size:13px;font-weight:800;margin-top:6px;min-height:16px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+.tg label{font-size:12px;font-weight:800;color:var(--muted);text-align:right;display:block;margin-bottom:3px}
+.wtab td:first-child{text-align:right;font-weight:800;white-space:nowrap}
+.wtab .note{font-size:11.5px;color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1>تحدّي الذكر</h1>
+      <div class="sub">إبراهيم × د. هاجر — الاستعاذة وآية الكرسي</div>
+    </div>
+    <div class="date" id="dateLine"></div>
+  </div>
+
+  <div class="arena">
+    <div class="vsrow">
+      <div class="side ib">
+        <div class="nm" id="nmIb">إبراهيم</div>
+        <div class="big" id="bigIb">٠</div>
+        <div class="of" id="ofIb">من ٠</div>
+        <div class="mini"><i id="miniIb"></i></div>
+      </div>
+      <div class="vs"><b>VS</b></div>
+      <div class="side hg">
+        <div class="nm" id="nmHg">د. هاجر</div>
+        <div class="big" id="bigHg">٠</div>
+        <div class="of" id="ofHg">من ٠</div>
+        <div class="mini"><i id="miniHg"></i></div>
+      </div>
+    </div>
+    <div class="tug"><i class="tib" id="tugIb" style="width:50%"></i><i class="thg" id="tugHg" style="width:50%"></i><div class="mid"></div></div>
+    <div class="ahead" id="ahead">…</div>
+  </div>
+
+  <div class="sess" id="sessRow">
+    <button data-s="m" class="on">الصبح <small id="sessM">—</small></button>
+    <button data-s="e">المساء <small id="sessE">—</small></button>
+  </div>
+
+  <div id="cards"></div>
+
+  <div class="card">
+    <h2>جدول الأسابيع <span id="wkNow">—</span></h2>
+    <div style="overflow-x:auto"><table class="wtab"><thead><tr><th>الأسبوع</th><th>الهدف لكل ذكر</th><th>صبح</th><th>مساء</th></tr></thead><tbody id="weekBody"></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>سجل الأيام <span>آخر ٧ أيام</span></h2>
+    <table><thead><tr><th>اليوم</th><th>إبراهيم</th><th>د. هاجر</th><th></th></tr></thead><tbody id="daysBody"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>سجل التعديلات <span>آخر التغييرات اليدوية</span></h2>
+    <ul class="audit" id="auditList"></ul>
+  </div>
+
+  <div class="card">
+    <h2>الإعدادات <span id="setWho"></span></h2>
+    <div class="tg">
+      <div><label>بداية المسابقة</label><input id="setStart" type="date"></div>
+      <div><label>بعد الأسبوع العاشر</label>
+        <select id="setAfter">
+          <option value="stay">يفضل ١٠٠٠</option>
+          <option value="restart">نعيد من الأول</option>
+          <option value="continue">نكمّل ويزيد ١٠٠ كل أسبوع</option>
+        </select>
+      </div>
+    </div>
+    <div id="tgtGrid" class="tg"></div>
+    <button class="main" id="setSave" style="background:#1f7a4d;color:#fff;border-radius:14px;padding:13px;font-size:16px;font-weight:900;width:100%">حفظ الإعدادات</button>
+    <div class="err" id="setErr" style="color:#a13b2b;font-size:12.5px;font-weight:800;margin-top:6px;min-height:14px"></div>
+    <div class="meout" id="meOut" style="margin-top:8px"></div>
+  </div>
+
+  <div class="foot">
+    «فَاذْكُرُونِي أَذْكُرْكُمْ» — الهدف بيتوزّع على جلسة الصبح وجلسة المساء، ولكل ذكر هدفه.
+  </div>
+  <div class="sync" id="syncLine"></div>
+</div>
+
+<div class="overlay hide" id="celeOverlay">
+  <div class="pick" style="border-color:#c9a227">
+    <div style="font-size:40px;line-height:1.1">🎉</div>
+    <h3 id="celeTitle">…</h3>
+    <p id="celeSub" style="margin-bottom:6px"></p>
+    <div id="celeNums" style="font-size:15px;font-weight:900;color:#0c4d32;margin:2px 0 10px"></div>
+    <div style="background:#fff8e1;border:2px solid #ecdba0;border-radius:16px;padding:12px;text-align:center">
+      <div style="font-size:12.5px;color:#8a6f12;font-weight:900;margin-bottom:6px">دعاء</div>
+      <div id="celeDua" style="font-size:16px;line-height:1.9;font-weight:600;color:#2b3a31"></div>
+    </div>
+    <button class="main" id="celeClose">آمين 🤲</button>
+  </div>
+</div>
+
+<div class="overlay hide" id="dayOverlay">
+  <div class="pick">
+    <h3>تعديل يوم</h3>
+    <p>اختار اليوم والجلسة، وعدّل أرقام أي حد</p>
+    <input id="dayDate" type="date">
+    <div class="sess" id="daySess" style="margin-bottom:8px">
+      <button data-s="m" class="on">الصبح</button>
+      <button data-s="e">المساء</button>
+    </div>
+    <div id="dayGrid"></div>
+    <button class="main" id="daySave">حفظ</button>
+    <button class="ghost" id="dayCancel">إلغاء</button>
+    <div class="err" id="dayErr"></div>
+  </div>
+</div>
+
+<div class="overlay" id="loginOverlay">
+  <div class="pick">
+    <h3>الدخول</h3>
+    <p>اكتب إيميلك (إيميل إبراهيم أو إيميل د. هاجر) — البرنامج بيفتكرك بعد كده</p>
+    <input id="emailInput" type="email" inputmode="email" placeholder="name@gmail.com" autocomplete="email">
+    <button class="main" id="loginBtn">دخول</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<script>
+var API = "https://script.google.com/macros/s/AKfycbyUXwXIR9PgcbIfJFbDhKy7-U3juzUVJvo1Hj6ErEf_ZAbIz2AZNoWq06C01wBBPnESJA/exec";
+var SHEET_URL = "https://docs.google.com/spreadsheets/d/1tCq2oh-6bY_DIovzy2keS41zkhpJlO56egnrCgeY9Es/edit";
+var PEOPLE = {ibrahim:{nm:"إبراهيم", cls:"ib"}, hagar:{nm:"د. هاجر", cls:"hg"}};
+var DH = {
+  iz:{t:"الاستعاذة", txt:"أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ"},
+  ak:{t:"آية الكرسي", txt:"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ"},
+  tj:{t:"تاج الذكر", txt:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"},
+  sl:{t:"الصلاة على النبي ﷺ", txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ"}
+};
+var DKEYS = ["iz","ak","tj","sl"];
+var DUA = "اللهم اجعل هذا الذكر نورًا لنا في الدنيا وبركة في أعمارنا، واجمع بين قلوبنا على محبتك وطاعتك، وبارك لإبراهيم ود. هاجر في وقتهما وجهدِهما، واجعلنا من الذاكرين الشاكرين، واغفر لنا ولوالدينا. اللهم آمين.";
+
+var email = localStorage.getItem("dd_email") || "";
+var me = localStorage.getItem("dd_me") || "";
+var state = {today:"", week:1, weekNo:1, target:100, targets:[100,200,300,400,500,600,700,800,900,1000], start:"", after10:"stay", seat2:"", days:[], totals:{ibrahim:0,hagar:0}, audit:[]};
+var sess = (new Date().getHours() < 15) ? "m" : "e";
+var daySess = "m";
+var editDay = "";
+var undoStack = {m:{iz:[],ak:[],tj:[],sl:[]}, e:{iz:[],ak:[],tj:[],sl:[]}};
+var pending = JSON.parse(localStorage.getItem("dd_pending") || "[]");
+
+function arNum(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+function todayKey(d){ d = d || new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function blankDay(){
+  var o = {};
+  ["ibrahim","hagar"].forEach(function(p){ o[p] = {m:{}, e:{}}; ["m","e"].forEach(function(s){ DKEYS.forEach(function(k){ o[p][s][k] = 0; }); }); });
+  return o;
+}
+function dayObj(d){
+  for (var i=0;i<state.days.length;i++) if (state.days[i].d === d) return state.days[i];
+  var o = blankDay(); o.d = d; state.days.push(o); return o;
+}
+function cnt(p, s, k, d){
+  d = d || state.today || todayKey();
+  for (var i=0;i<state.days.length;i++) if (state.days[i].d === d) {
+    var o = state.days[i][p];
+    if (!o || !o[s]) return 0;
+    return Number(o[s][k]) || 0;
+  }
+  return 0;
+}
+function dayTotal(p, d){
+  d = d || state.today || todayKey();
+  var t = 0;
+  DKEYS.forEach(function(k){ t += cnt(p,"m",k,d) + cnt(p,"e",k,d); });
+  return t;
+}
+function sessTotal(p, s, d){
+  var t = 0;
+  DKEYS.forEach(function(k){ t += cnt(p,s,k,d); });
+  return t;
+}
+function targetOf(){ return Number(state.target) || 100; }
+function dayGoal(){ return targetOf()*8; }
+function pctOf(p){ var g = dayGoal(); return g ? Math.min(100, Math.round(dayTotal(p)*100/g)) : 0; }
+
+function setSync(m){ document.getElementById("syncLine").textContent = m || ""; }
+
+function paintHeader(){
+  var d = new Date();
+  var wd = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"][d.getDay()];
+  var mn = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][d.getMonth()];
+  document.getElementById("dateLine").innerHTML = wd + " " + arNum(d.getDate()) + " " + mn +
+    '<div class="wk">الأسبوع ' + arNum(state.week) + ' — هدف ' + arNum(targetOf()) + '</div>';
+  document.getElementById("wkNow").textContent = "الهدف الحالي: " + arNum(targetOf()) + " لكل ذكر في كل جلسة";
+}
+
+function paintArena(){
+  var ib = dayTotal("ibrahim"), hg = dayTotal("hagar"), goal = dayGoal();
+  document.getElementById("bigIb").textContent = arNum(ib);
+  document.getElementById("bigHg").textContent = arNum(hg);
+  document.getElementById("ofIb").textContent = "من " + arNum(goal);
+  document.getElementById("ofHg").textContent = "من " + arNum(goal);
+  document.getElementById("miniIb").style.width = pctOf("ibrahim") + "%";
+  document.getElementById("miniHg").style.width = pctOf("hagar") + "%";
+  var sum = ib + hg;
+  var share = sum > 0 ? (ib / sum) : 0.5;
+  document.getElementById("tugIb").style.width = Math.round(share*100) + "%";
+  document.getElementById("tugHg").style.width = Math.round((1-share)*100) + "%";
+  var a = document.getElementById("ahead");
+  if (ib === hg) a.innerHTML = 'متعادلين — <span class="n">' + arNum(ib) + '</span> لكل واحد';
+  else if (ib > hg) a.innerHTML = 'إبراهيم متقدّم بـ <span class="n">' + arNum(ib-hg) + '</span> ذكر';
+  else a.innerHTML = 'د. هاجر متقدّمة بـ <span class="n">' + arNum(hg-ib) + '</span> ذكر';
+}
+
+function paintSess(){
+  document.getElementById("sessM").textContent = "إبراهيم " + arNum(sessTotal("ibrahim","m")) + " · د. هاجر " + arNum(sessTotal("hagar","m"));
+  document.getElementById("sessE").textContent = "إبراهيم " + arNum(sessTotal("ibrahim","e")) + " · د. هاجر " + arNum(sessTotal("hagar","e"));
+  var bs = document.querySelectorAll("#sessRow button");
+  for (var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-s") === sess);
+}
+
+function paintCards(){
+  var host = document.getElementById("cards");
+  var goal = targetOf();
+  var html = "";
+  DKEYS.forEach(function(k){
+    var v = me ? cnt(me, sess, k) : 0;
+    var pct = goal ? Math.min(100, Math.round(v*100/goal)) : 0;
+    var long = (k === "ak" || k === "sl") ? " long" : "";
+    html += '<div class="dcard" data-k="'+k+'">' +
+      '<div class="dhead"><div class="t">'+DH[k].t+'</div>' +
+      '<div class="c" id="c_'+k+'">'+arNum(v)+' <small>/ '+arNum(goal)+'</small></div></div>' +
+      '<div class="dbar"><i id="b_'+k+'" style="width:'+pct+'%"></i></div>' +
+      '<div class="dtxt'+long+'" id="t_'+k+'">'+DH[k].txt+'</div>' +
+      ((k === "ak" || k === "sl") ? '<button class="more" data-more="'+k+'">اعرض النص كامل</button>' : '') +
+      '<div class="addrow">' +
+        '<button data-add="1" data-k="'+k+'">+١</button>' +
+        '<button data-add="5" data-k="'+k+'">+٥</button>' +
+        '<button data-add="10" data-k="'+k+'">+١٠</button>' +
+        '<button data-add="50" data-k="'+k+'">+٥٠</button>' +
+      '</div>' +
+      '<div class="manrow">' +
+        '<input id="m_'+k+'" type="number" inputmode="numeric" min="0" placeholder="اكتب الرقم">' +
+        '<button class="inc" data-man="inc" data-k="'+k+'">زوّد</button>' +
+        '<button class="set" data-man="set" data-k="'+k+'">خلّي العدّاد =</button>' +
+        '<button class="undo" data-man="undo" data-k="'+k+'" '+(undoStack[sess][k].length?'':'disabled')+'>رجّع</button>' +
+      '</div>' +
+    '</div>';
+  });
+  host.innerHTML = html;
+}
+
+function paintWeek(){
+  var tb = document.getElementById("weekBody");
+  var rows = "";
+  for (var i=0;i<10;i++){
+    var t = (state.targets && state.targets[i]) ? state.targets[i] : (100*(i+1));
+    var cur = (state.week === i+1);
+    rows += '<tr class="'+(cur?"cur":"")+'"><td>الأسبوع '+arNum(i+1)+(cur?' <span class="note">(الحالي)</span>':'')+'</td><td>'+arNum(t)+'</td><td>'+arNum(t)+'</td><td>'+arNum(t)+'</td></tr>';
+  }
+  tb.innerHTML = rows;
+}
+
+function paintDays(){
+  var tb = document.getElementById("daysBody");
+  var rows = "";
+  var wd = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var sorted = state.days.slice().sort(function(a,b){ return a.d < b.d ? 1 : -1; }).slice(0,7);
+  if (!sorted.length) { tb.innerHTML = '<tr><td colspan="4" style="color:#9a988a;font-size:13px">لسه مفيش أيام مسجلة</td></tr>'; return; }
+  sorted.forEach(function(o){
+    var d = new Date(o.d + "T12:00:00");
+    var lbl = wd[d.getDay()] + " " + arNum(d.getDate()) + "/" + arNum(d.getMonth()+1);
+    rows += '<tr class="'+(o.d === (state.today||todayKey()) ? "today":"")+'"><td class="d">'+lbl+'</td><td>'+arNum(dayTotal("ibrahim", o.d))+'</td><td>'+arNum(dayTotal("hagar", o.d))+'</td>' +
+      '<td><button class="rowEdit" data-day="'+o.d+'">✎</button></td></tr>';
+  });
+  tb.innerHTML = rows;
+}
+
+function paintAudit(){
+  var ul = document.getElementById("auditList");
+  if (!state.audit || !state.audit.length) { ul.innerHTML = '<li style="color:#9a988a">مفيش تعديلات لسه</li>'; return; }
+  var html = "";
+  state.audit.slice(0, 20).forEach(function(a){
+    var who = PEOPLE[a.person] ? PEOPLE[a.person].nm : a.person;
+    html += '<li><b>'+who+'</b> — '+a.action+'<br><small>'+a.detail+' · '+a.ts+'</small></li>';
+  });
+  ul.innerHTML = html;
+}
+
+function paintSettings(){
+  document.getElementById("setStart").value = state.start || todayKey();
+  document.getElementById("setAfter").value = state.after10 || "stay";
+  var g = document.getElementById("tgtGrid");
+  var html = "";
+  for (var i=0;i<10;i++){
+    var t = (state.targets && state.targets[i]) ? state.targets[i] : 100*(i+1);
+    html += '<div><label>أسبوع '+arNum(i+1)+'</label><input id="tg'+i+'" type="number" inputmode="numeric" min="1" value="'+t+'"></div>';
+  }
+  g.innerHTML = html;
+  var owner = (me === "ibrahim");
+  ["setStart","setAfter"].forEach(function(id){ var el = document.getElementById(id); if (el) el.disabled = !owner; });
+  for (var j=0;j<10;j++){ var e2 = document.getElementById("tg"+j); if (e2) e2.disabled = !owner; }
+  document.getElementById("setSave").style.display = owner ? "block" : "none";
+  document.getElementById("setWho").textContent = owner ? "بتتغير من إيميل إبراهيم" : "للعرض بس";
+}
+
+function paintMe(){
+  var el = document.getElementById("meOut");
+  var s2 = state.seat2 || "";
+  var html = "";
+  if (email) {
+    html += 'داخل باسم <b>'+ (PEOPLE[me] ? PEOPLE[me].nm : me) +'</b> — <button id="logoutBtn">تغيير الحساب</button>';
+    html += '<div style="margin-top:4px">المكان التاني: ' + (s2 ? ('<span class="em">'+s2+'</span> ✓ — <button id="seatBtn">غيّره</button>') : '<b>فاضي — مستني أول واحد يكتب إيميله</b>') + '</div>';
+  } else {
+    html += '<button id="loginAgain">سجّل إيميلك</button>';
+  }
+  if (SHEET_URL && SHEET_URL.indexOf("http") === 0) html += '<div style="margin-top:4px"><a href="'+SHEET_URL+'" target="_blank" rel="noopener" style="color:#0c4d32;font-weight:900">افتح سجل السيرفر (Google Sheet)</a></div>';
+  el.innerHTML = html;
+  var lo = document.getElementById("logoutBtn");
+  if (lo) lo.addEventListener("click", function(){
+    localStorage.removeItem("dd_email"); localStorage.removeItem("dd_me");
+    email = ""; me = ""; paintAll();
+    document.getElementById("loginOverlay").classList.remove("hide");
+    document.getElementById("emailInput").value = "";
+  });
+  var sb = document.getElementById("seatBtn");
+  if (sb) sb.addEventListener("click", function(){
+    var v = prompt("اكتب إيميل المكان التاني (د. هاجر):", s2 || "");
+    if (v === null) return;
+    v = String(v).trim().toLowerCase();
+    if (v.indexOf("@") < 1) { setSync("إيميل غير صالح"); return; }
+    setSeat2(v).then(function(r){
+      if (r && r.ok) { state.seat2 = r.seat2; setSync("اتغير إيميل المكان التاني ✓"); paintMe(); }
+      else setSync((r && r.msg) || "مفيش نت — جرب تاني");
+    });
+  });
+  var la = document.getElementById("loginAgain");
+  if (la) la.addEventListener("click", function(){ document.getElementById("loginOverlay").classList.remove("hide"); });
+}
+
+function paintAll(){ paintHeader(); paintArena(); paintSess(); paintCards(); paintWeek(); paintDays(); paintAudit(); paintSettings(); paintMe(); }
+
+function applyState(s){
+  if (!s || s.ok !== true) return;
+  state.today = s.today || state.today;
+  state.week = s.week || state.week;
+  state.weekNo = s.weekNo || state.weekNo;
+  state.target = s.target || state.target;
+  if (s.targets) state.targets = s.targets;
+  state.start = s.start || state.start;
+  state.after10 = s.after10 || state.after10;
+  if (typeof s.seat2 === "string") state.seat2 = s.seat2;
+  if (s.days) state.days = s.days;
+  if (s.totals) state.totals = s.totals;
+  if (s.audit) state.audit = s.audit;
+  localStorage.setItem("dd_state", JSON.stringify(state));
+  paintAll();
+  maybeCelebrate();
+}
+
+function apiWrite(q){
+  var url = API + "?api=1&email=" + encodeURIComponent(email) + "&" + q + "&t=" + Date.now();
+  return fetch(url, {method:"GET", redirect:"follow", cache:"no-store"})
+    .then(function(r){ return r.json(); })
+    .catch(function(){ return null; });
+}
+
+function load(){
+  if (!email) return Promise.resolve();
+  return apiWrite("ping=1").then(function(s){
+    if (!s) { setSync("مفيش نت — بتحاول تاني لوحدك"); return; }
+    if (s.ok === false && s.err === "auth") {
+      email = ""; me = "";
+      localStorage.removeItem("dd_email"); localStorage.removeItem("dd_me");
+      paintAll();
+      askLogin(s.msg || "الإيميل ده مش مسموح — سجّل إيميلك الأول");
+      return;
+    }
+    applyState(s);
+    setSync("متزامن ✓");
+    flush();
+  });
+}
+
+function flush(){
+  if (!pending.length) return;
+  var item = pending[0];
+  var q = (item.action === "set")
+    ? ("set=" + encodeURIComponent(item.amount) + "&person=" + item.person + "&session=" + item.session + "&dhikr=" + item.dhikr + (item.day ? ("&day=" + item.day) : ""))
+    : ("add=" + encodeURIComponent(item.amount) + "&session=" + item.session + "&dhikr=" + item.dhikr);
+  apiWrite(q).then(function(s){
+    if (s && s.ok) { pending.shift(); localStorage.setItem("dd_pending", JSON.stringify(pending)); applyState(s); flush(); return; }
+    if (s && s.ok === false && s.err === "auth") {
+      pending.shift(); localStorage.setItem("dd_pending", JSON.stringify(pending));
+      setSync(s.msg || "سجّل إيميلك الأول");
+      askLogin(s.msg || "سجّل إيميلك الأول");
+    }
+  });
+}
+
+function add(amount, k){
+  if (!email || !me) { askLogin("سجّل إيميلك الأول عشان تقدر تضيف"); return; }
+  var d = state.today || todayKey();
+  var o = dayObj(d);
+  var prev = Number(o[me][sess][k]) || 0;
+  var prevTot = Number(state.totals[me]) || 0;
+  var next = Math.max(0, prev + amount);
+  o[me][sess][k] = next;
+  state.totals[me] = Math.max(0, prevTot + (next - prev));
+  if (amount > 0) undoStack[sess][k].push(amount);
+  paintArena(); paintSess(); paintCards();
+  setSync("بيتحفظ…");
+  var item = {action:"add", amount: amount, session: sess, dhikr: k};
+  apiWrite("add=" + encodeURIComponent(amount) + "&session=" + sess + "&dhikr=" + k).then(function(s){
+    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); return; }
+    if (s && s.ok === false && s.err === "auth") {
+      o[me][sess][k] = prev; state.totals[me] = prevTot;
+      if (amount > 0) undoStack[sess][k].pop();
+      paintArena(); paintSess(); paintCards();
+      setSync(s.msg || "سجّل إيميلك الأول");
+      askLogin(s.msg || "سجّل إيميلك الأول عشان تقدر تضيف");
+      return;
+    }
+    pending.push(item);
+    localStorage.setItem("dd_pending", JSON.stringify(pending));
+    setSync("مفيش نت — الرقم محفوظ على الموبايل وهيتزامن لوحده");
+  });
+}
+
+function setVal(v, k){
+  if (!email || !me) { askLogin("سجّل إيميلك الأول عشان تقدر تضيف"); return; }
+  var d = state.today || todayKey();
+  var o = dayObj(d);
+  var prev = Number(o[me][sess][k]) || 0;
+  var prevTot = Number(state.totals[me]) || 0;
+  o[me][sess][k] = v;
+  state.totals[me] = Math.max(0, prevTot + (v - prev));
+  paintArena(); paintSess(); paintCards();
+  setSync("بيتحفظ…");
+  apiWrite("set=" + encodeURIComponent(v) + "&session=" + sess + "&dhikr=" + k).then(function(s){
+    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); return; }
+    if (s && s.ok === false && s.err === "auth") {
+      o[me][sess][k] = prev; state.totals[me] = prevTot;
+      paintArena(); paintSess(); paintCards();
+      setSync(s.msg || "سجّل إيميلك الأول");
+      askLogin(s.msg || "سجّل إيميلك الأول");
+      return;
+    }
+    setSync("مفيش نت — جرب تاني");
+  });
+}
+
+function readNum(id){
+  var el = document.getElementById(id);
+  if (!el) return null;
+  var raw = String(el.value || "").replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }).replace(/[^0-9]/g, "");
+  if (!raw) { setSync("اكتب رقم الأول"); return null; }
+  var v = parseInt(raw, 10);
+  if (isNaN(v)) { setSync("اكتب رقم الأول"); return null; }
+  if (v > 100000) { setSync("الرقم كبير أوي"); return null; }
+  return v;
+}
+
+document.getElementById("cards").addEventListener("click", function(e){
+  var b = e.target.closest("button");
+  if (!b) return;
+  var k = b.getAttribute("data-k");
+  if (b.hasAttribute("data-more")) {
+    var t = document.getElementById("t_" + k);
+    var on = t.classList.toggle("long");
+    b.textContent = on ? "اعرض النص كامل" : "اقفل النص";
+    return;
+  }
+  if (b.hasAttribute("data-add")) { add(parseInt(b.getAttribute("data-add"),10), k); return; }
+  if (b.getAttribute("data-man") === "inc") { var v = readNum("m_"+k); if (v !== null) { add(v, k); document.getElementById("m_"+k).value = ""; } return; }
+  if (b.getAttribute("data-man") === "set") { var v2 = readNum("m_"+k); if (v2 !== null) { setVal(v2, k); document.getElementById("m_"+k).value = ""; } return; }
+  if (b.getAttribute("data-man") === "undo") {
+    if (!undoStack[sess][k].length) return;
+    var amt = undoStack[sess][k].pop();
+    add(-amt, k);
+    setSync("اتشال آخر إضافة");
+    return;
+  }
+});
+
+document.getElementById("sessRow").addEventListener("click", function(e){
+  var b = e.target.closest("button");
+  if (!b) return;
+  sess = b.getAttribute("data-s");
+  paintSess(); paintCards();
+});
+
+document.getElementById("setSave").addEventListener("click", function(){
+  var st = document.getElementById("setStart").value;
+  var after = document.getElementById("setAfter").value;
+  var arr = [];
+  for (var i=0;i<10;i++){ var el = document.getElementById("tg"+i); arr.push(Math.max(1, parseInt(el.value || "100", 10) || 100)); }
+  document.getElementById("setErr").textContent = "بيتحفظ…";
+  apiWrite("setsettings=1&start=" + encodeURIComponent(st) + "&after10=" + after + "&targets=" + encodeURIComponent(JSON.stringify(arr))).then(function(s){
+    if (s && s.ok) { applyState(s); document.getElementById("setErr").textContent = "اتحفظ ✓"; }
+    else document.getElementById("setErr").textContent = (s && s.msg) || "مفيش نت — جرب تاني";
+  });
+});
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest(".rowEdit");
+  if (b) openDayEditor(b.getAttribute("data-day"));
+});
+
+function openDayEditor(d){
+  editDay = d || todayKey();
+  document.getElementById("dayDate").value = editDay;
+  document.getElementById("daySess").querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-s") === daySess); });
+  fillDayInputs();
+  document.getElementById("dayErr").textContent = "";
+  document.getElementById("dayOverlay").classList.remove("hide");
+  try { history.pushState({panel:"day"}, ""); } catch(e) {}
+}
+function buildDayGrid(){
+  var host = document.getElementById("dayGrid");
+  var html = '<div class="tg" style="grid-template-columns:1fr 1fr;margin-bottom:2px">' +
+    '<div style="font-size:12px;font-weight:900;color:#12724a;text-align:center">إبراهيم</div>' +
+    '<div style="font-size:12px;font-weight:900;color:#6b3fa0;text-align:center">د. هاجر</div></div>';
+  DKEYS.forEach(function(k){
+    html += '<div class="tg">' +
+      '<div><label>'+DH[k].t+'</label><input id="dIb_'+k+'" type="number" inputmode="numeric" min="0"></div>' +
+      '<div><label style="visibility:hidden">.</label><input id="dHg_'+k+'" type="number" inputmode="numeric" min="0"></div>' +
+    '</div>';
+  });
+  host.innerHTML = html;
+}
+function fillDayInputs(){
+  if (!document.getElementById("dIb_iz")) buildDayGrid();
+  DKEYS.forEach(function(k){
+    document.getElementById("dIb_"+k).value = cnt("ibrahim", daySess, k, editDay);
+    document.getElementById("dHg_"+k).value = cnt("hagar", daySess, k, editDay);
+  });
+}
+document.getElementById("dayDate").addEventListener("change", function(){ editDay = this.value || editDay; fillDayInputs(); });
+document.getElementById("daySess").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  daySess = b.getAttribute("data-s");
+  this.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-s") === daySess); });
+  fillDayInputs();
+});
+document.getElementById("dayCancel").addEventListener("click", function(){
+  document.getElementById("dayOverlay").classList.add("hide");
+  try { history.back(); } catch(e) {}
+});
+document.getElementById("daySave").addEventListener("click", function(){
+  var want = [];
+  DKEYS.forEach(function(k){
+    want.push({p:"ibrahim", k:k, v: parseInt(document.getElementById("dIb_"+k).value || "0",10) || 0});
+    want.push({p:"hagar",   k:k, v: parseInt(document.getElementById("dHg_"+k).value || "0",10) || 0});
+  });
+  var jobs = want.filter(function(w){ return w.v !== cnt(w.p, daySess, w.k, editDay); });
+  if (!jobs.length) { document.getElementById("dayErr").textContent = "مفيش تغيير"; return; }
+  document.getElementById("dayErr").textContent = "بيتحفظ…";
+  var i = 0, last = null;
+  function next(){
+    if (i >= jobs.length) {
+      if (last) applyState(last);
+      document.getElementById("dayOverlay").classList.add("hide");
+      setSync("اتحفظ ✓");
+      try { history.back(); } catch(e) {}
+      return;
+    }
+    var j = jobs[i++];
+    apiWrite("set=" + encodeURIComponent(j.v) + "&person=" + j.p + "&session=" + daySess + "&dhikr=" + j.k + "&day=" + editDay).then(function(s){
+      if (s && s.ok) { last = s; next(); return; }
+      document.getElementById("dayErr").textContent = (s && s.msg) || "مفيش نت — جرب تاني";
+      if (s && s.ok === false && s.err === "auth") askLogin(s.msg || "سجّل إيميلك الأول");
+    });
+  }
+  next();
+});
+
+function maybeCelebrate(){
+  if (!me) return;
+  var g = targetOf();
+  var done = true;
+  ["m","e"].forEach(function(s){ DKEYS.forEach(function(k){ if (cnt(me,s,k) < g) done = false; }); });
+  if (!done) return;
+  var key = "dd_cele_" + (state.today || todayKey()) + "_" + me;
+  if (localStorage.getItem(key) === "1") return;
+  localStorage.setItem(key, "1");
+  showCelebration();
+}
+
+function showCelebration(){
+  var ib = dayTotal("ibrahim"), hg = dayTotal("hagar");
+  var who = me === "ibrahim" ? "إبراهيم" : "د. هاجر";
+  document.getElementById("celeTitle").textContent = who + " كمّل هدف النهاردة 🎉";
+  document.getElementById("celeSub").textContent = "الصبح والمساء — الأربع أذكار، كل ذكر " + arNum(targetOf()) + " مرة في كل جلسة";
+  document.getElementById("celeNums").innerHTML = "إبراهيم " + arNum(ib) + " · د. هاجر " + arNum(hg);
+  document.getElementById("celeDua").textContent = DUA;
+  document.getElementById("celeOverlay").classList.remove("hide");
+  try { history.pushState({panel:"cele"}, ""); } catch(e) {}
+}
+document.getElementById("celeClose").addEventListener("click", function(){
+  document.getElementById("celeOverlay").classList.add("hide");
+  try { history.back(); } catch(e) {}
+});
+
+function askLogin(msg){
+  document.getElementById("loginOverlay").classList.remove("hide");
+  document.getElementById("loginErr").textContent = msg || "";
+}
+
+function loginWith(v){
+  var url = API + "?api=1&login=1&email=" + encodeURIComponent(v) + "&t=" + Date.now();
+  return fetch(url, {method:"GET", redirect:"follow", cache:"no-store"})
+    .then(function(r){ return r.json(); })
+    .catch(function(){ return null; });
+}
+function setSeat2(v){
+  return fetch(API + "?api=1&setseat2=1&email=" + encodeURIComponent(email) + "&new=" + encodeURIComponent(v) + "&t=" + Date.now(),
+    {method:"GET", redirect:"follow", cache:"no-store"})
+    .then(function(r){ return r.json(); }).catch(function(){ return null; });
+}
+
+document.getElementById("loginBtn").addEventListener("click", function(){
+  var v = String(document.getElementById("emailInput").value || "").trim().toLowerCase();
+  if (v.indexOf("@") < 1) { document.getElementById("loginErr").textContent = "اكتب إيميل صحيح"; return; }
+  document.getElementById("loginErr").textContent = "بنتأكد…";
+  loginWith(v).then(function(s){
+    if (s && s.ok) {
+      email = v; me = s.person || "";
+      if (s.seat2) state.seat2 = s.seat2;
+      localStorage.setItem("dd_email", email);
+      localStorage.setItem("dd_me", me);
+      document.getElementById("loginOverlay").classList.add("hide");
+      document.getElementById("loginErr").textContent = "";
+      paintAll(); load();
+      if (s.claimed) setSync("اتسجل إيميلك في المكان التاني ✓");
+    } else {
+      document.getElementById("loginErr").textContent = (s && s.msg) || "الإيميل ده مش مسموح بالدخول — المكانين اتحجزوا";
+    }
+  });
+});
+
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) load(); });
+window.addEventListener("online", function(){ setSync("رجع النت — بزامن…"); load(); });
+setInterval(function(){ if (!document.hidden && email) load(); }, 30000);
+
+function closePanels(){
+  ["dayOverlay","celeOverlay"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.classList.add("hide");
+  });
+}
+function keepAppOpen(){ try { history.pushState({app:1}, ""); } catch(e) {} }
+window.addEventListener("popstate", function(){ closePanels(); keepAppOpen(); });
+
+(function init(){
+  keepAppOpen();
+  var cached = localStorage.getItem("dd_state");
+  if (cached) { try { var c = JSON.parse(cached); if (c && c.targets) state = c; } catch(e){} }
+  if (!state.today) state.today = todayKey();
+  paintAll();
+  if (!email) { askLogin(""); return; }
+  document.getElementById("loginOverlay").classList.add("hide");
+  load();
+})();
+</script>
+</body>
+</html>
