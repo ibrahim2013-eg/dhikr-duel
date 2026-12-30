@@ -13,7 +13,6 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="shortcut icon" href="icon-192.png">
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
 :root{
   --ink:#16211b; --muted:#6c6a5e; --line:#e6dcc4; --card:#fffdf7; --bg:#f6f2e7;
@@ -1292,7 +1291,11 @@ function checkNotes(){
   if (fresh.length){
     var list = fresh.concat(myNotes());
     saveNotes(list);
-    if (!notifyOff()){ showToast(fresh[0], fresh.length); sNote(); }
+    if (!notifyOff()){
+      showToast(fresh[0], fresh.length);
+      sNote();
+      if (document.hidden && typeof browserNotify === "function") browserNotify(fresh[0]);
+    }
   }
   paintNotes();
 }
@@ -1343,90 +1346,59 @@ document.addEventListener("click", function(e){
 paintNotes();
 </script>
 <script>
-/* ===== ONE-SIGNAL WEB PUSH ===== */
-var OS_APP_ID = "f28e9748-ad89-4882-88e9-7dc30e1ef6d5";
-var OS_SW_SCOPE = "/dhikr-duel/";
+/* ===== BROWSER NOTIFICATIONS ===== */
+/* OneSignal مكنسل مؤقتًا: مش محتاجين صلاحية سيرفر عشان نبعت إشعار من المتصفح */
+var OS_ENABLED = false;
 
-window.OneSignalDeferred = window.OneSignalDeferred || [];
+function notifSupported(){ return (typeof window.Notification !== "undefined"); }
 
-function osReady(fn){
-  if (window.OneSignal && window.OneSignal.Notifications) { try { fn(window.OneSignal); } catch (e) {} return; }
-  window.OneSignalDeferred.push(function(OS){ try { fn(OS); } catch (e) {} });
-}
-
-function osLogin(person){
-  if (!person) return;
-  osReady(function(OS){ try { OS.login(person); } catch (e) {} });
-}
-
-function osPushReady(){
-  return OS_APP_ID && OS_APP_ID.indexOf("PUT-") !== 0;
-}
-
-function paintPushState(perm){
+function paintNotifState(){
   var b = document.getElementById("pushBtn");
   var s = document.getElementById("pushState");
   if (!b || !s) return;
-  if (!osPushReady()) {
+  if (!notifSupported()){ b.classList.add("hide"); s.textContent = "المتصفح ده مش بيدعم إشعارات الموبايل"; return; }
+  var p = Notification.permission;
+  if (p === "granted"){
     b.classList.add("hide");
-    s.textContent = "إشعارات الموبايل بتتظبط دلوقتي — جاهزة قريب";
-    return;
-  }
-  if (perm === true || perm === "granted") {
+    s.textContent = "إشعارات الموبايل شغالة ✓ — بتوصل والتطبيق مفتوح في الخلفية، ولو قفلته مش هتوصل";
+  } else if (p === "denied"){
     b.classList.add("hide");
-    s.textContent = "إشعارات الموبايل شغالة ✓";
-  } else if (perm === "denied") {
-    b.classList.add("hide");
-    s.textContent = "إشعارات الموبايل مقفولة من إعدادات المتصفح";
+    s.textContent = "الإشعارات مقفولة من إعدادات المتصفح — افتحها من إعدادات الموقع";
   } else {
     b.classList.remove("hide");
-    s.textContent = "عشان يوصلك إشعار والبرنامج مقفول";
+    s.textContent = "عشان يوصلك إشعار والتطبيق مفتوح في الخلفية";
   }
 }
 
-osReady(function(OS){
-  if (!osPushReady()) { paintPushState(false); return; }
-  OS.init({
-    appId: OS_APP_ID,
-    serviceWorkerPath: "OneSignalSDKWorker.js",
-    serviceWorkerParam: { scope: OS_SW_SCOPE },
-    allowLocalhostAsSecureOrigin: false,
-    notifyButton: { enable: false },
-    promptOptions: { slidedown: { enabled: false } }
-  }).then(function(){
-    if (me) osLogin(me);
-    paintPushState(OS.Notifications.permission);
-    try {
-      OS.Notifications.addEventListener("permissionChange", function(granted){ paintPushState(granted); });
-    } catch (e) {}
-  }).catch(function(){ paintPushState(false); });
-});
+function browserNotify(n){
+  if (!notifSupported() || Notification.permission !== "granted") return false;
+  try {
+    var nn = new Notification("🔔 " + n.text, {
+      body: fullDate(n.ts),
+      icon: "icon-192.png",
+      badge: "icon-192.png",
+      tag: "dd-" + n.ts,
+      dir: "rtl",
+      lang: "ar"
+    });
+    nn.onclick = function(){ try { window.focus(); } catch (e) {} try { nn.close(); } catch (e2) {} };
+    return true;
+  } catch (e) { return false; }
+}
 
 document.addEventListener("click", function(e){
   var b = e.target.closest("#pushBtn");
   if (!b) return;
+  if (!notifSupported()) { paintNotifState(); return; }
   b.disabled = true;
-  osReady(function(OS){
-    OS.Notifications.requestPermission().then(function(granted){
-      b.disabled = false;
-      paintPushState(granted);
-      if (granted && me) osLogin(me);
-    }).catch(function(){ b.disabled = false; });
-  });
+  try {
+    var r = Notification.requestPermission(function(){ b.disabled = false; paintNotifState(); });
+    if (r && typeof r.then === "function") r.then(function(){ b.disabled = false; paintNotifState(); }).catch(function(){ b.disabled = false; paintNotifState(); });
+    else setTimeout(function(){ b.disabled = false; paintNotifState(); }, 1200);
+  } catch (err) { b.disabled = false; paintNotifState(); }
 });
 
-/* tie the device to the person on every login */
-var _osLoginWith = loginWith;
-loginWith = function(v){
-  return _osLoginWith(v).then(function(s){
-    if (s && s.ok && s.person) osLogin(s.person);
-    return s;
-  });
-};
-if (me) osLogin(me);
-
-/* send the fully formatted date (Gregorian + Hijri) with every write,
-   so the server can put it in the phone notification */
+/* date string for the server payload (harmless, kept for later) */
 var _apiWriteOS = apiWrite;
 apiWrite = function(q){
   var d = "";
@@ -1434,7 +1406,7 @@ apiWrite = function(q){
   return _apiWriteOS(q + d);
 };
 
-paintPushState(false);
+paintNotifState();
 </script>
 </body>
 </html>
