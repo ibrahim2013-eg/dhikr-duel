@@ -579,8 +579,8 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 </div>
 
 <script>
-var API = "https://script.google.com/macros/s/AKfycbwii8LqvQyh6eEXNtsou0z3gq4YtQxF3hTCgTlWScf3en4TEgoXc2nu-LkN9kciBBnV/exec";
-var BUILD = "2026-12-30 17:58";
+var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
+var BUILD = "2026-12-30 18:22";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -878,6 +878,7 @@ function load(){
       return;
     }
     applyState(s);
+    pushDiagOnce();
     setSync("متزامن ✓");
     flush();
   });
@@ -1565,6 +1566,24 @@ async function pushDiagUpdate(){
   } catch (e) { __pushDiag = "SW:?"; }
 }
 setInterval(function(){ pushDiagUpdate(); try { pushRepair(window.__OS); } catch (e) {} }, 6000);
+function pushDiagSend(){
+  try {
+    var d = window.__pushDiag || "";
+    var q = "pushdiag=1&build=" + encodeURIComponent(BUILD)
+      + "&sw=" + encodeURIComponent(d.indexOf("SW:\u2713") > -1 ? "yes" : "no")
+      + "&push=" + encodeURIComponent(d.indexOf("push:\u2713") > -1 ? "yes" : "no")
+      + "&perm=" + encodeURIComponent(window.Notification ? Notification.permission : "na")
+      + "&err=" + encodeURIComponent(String(window.__pushErr || "").slice(0, 120))
+      + "&ua=" + encodeURIComponent(String(navigator.userAgent || "").slice(0, 120));
+    fetch(API + "?" + q + "&email=" + encodeURIComponent(email || ""), { cache: "no-store" }).catch(function(){});
+  } catch (e) {}
+}
+function pushDiagOnce(){
+  if (window.__diagSent) return;
+  window.__diagSent = true;
+  pushDiagUpdate().then(function(){ pushDiagSend(); }).catch(function(){ pushDiagSend(); });
+  setTimeout(pushDiagSend, 9000);
+}
 function pushRegTxt(){
   try {
     var OS = window.__OS;
