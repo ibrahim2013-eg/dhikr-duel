@@ -465,7 +465,7 @@ table th,table td{border-color:var(--edge)}
     <div class="topline">
       <div>
         <h1>تحدّي الذكر</h1>
-        <div class="sub">إبراهيم × د. هاجر</div>
+        <div class="sub">د. إبراهيم × د. هاجر</div>
       </div>
       <div class="date" id="dateLine"></div>
     </div>
@@ -504,7 +504,7 @@ table th,table td{border-color:var(--edge)}
 
   <div class="card">
     <h2>سجل الأيام <span>آخر ٧ أيام</span></h2>
-    <table><thead><tr><th>اليوم</th><th>إبراهيم</th><th>د. هاجر</th><th></th></tr></thead><tbody id="daysBody"></tbody></table>
+    <table><thead><tr><th>اليوم</th><th>د. إبراهيم</th><th>د. هاجر</th><th></th></tr></thead><tbody id="daysBody"></tbody></table>
   </div>
 
   <div class="card">
@@ -723,7 +723,7 @@ function levelNotice(){
   if (added.length) msg += "، واتضاف: " + added.join(" و ");
   return '<div style="margin:10px 0;padding:14px 16px;border-radius:18px;background:#0c4d32;color:#fff;font-weight:900;line-height:1.8;text-align:center">' + msg + '</div>';
 }
-var DUA = "اللهم اجعل هذا الذكر نورًا لنا في الدنيا وبركة في أعمارنا، واجمع بين قلوبنا على محبتك وطاعتك، وبارك لإبراهيم ود. هاجر في وقتهما وجهدِهما، واجعلنا من الذاكرين الشاكرين، واغفر لنا ولوالدينا. اللهم آمين.";
+var DUA = "اللهم اجعل هذا الذكر نورًا لنا في الدنيا وبركة في أعمارنا، واجمع بين قلوبنا على محبتك وطاعتك، وبارك لد. إبراهيم ود. هاجر في وقتهما وجهدِهما، واجعلنا من الذاكرين الشاكرين، واغفر لنا ولوالدينا. اللهم آمين.";
 
 var email = localStorage.getItem("dd_email") || "";
 var me = localStorage.getItem("dd_me") || "";
@@ -821,8 +821,8 @@ function paintArena(){
 }
 
 function paintSess(){
-  document.getElementById("sessM").textContent = "إبراهيم " + arNum(sessTotal("ibrahim","m")) + " · د. هاجر " + arNum(sessTotal("hagar","m"));
-  document.getElementById("sessE").textContent = "إبراهيم " + arNum(sessTotal("ibrahim","e")) + " · د. هاجر " + arNum(sessTotal("hagar","e"));
+  document.getElementById("sessM").textContent = "د. إبراهيم " + arNum(sessTotal("ibrahim","m")) + " · د. هاجر " + arNum(sessTotal("hagar","m"));
+  document.getElementById("sessE").textContent = "د. إبراهيم " + arNum(sessTotal("ibrahim","e")) + " · د. هاجر " + arNum(sessTotal("hagar","e"));
   var bs = document.querySelectorAll("#sessRow button");
   for (var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-s") === sess);
 }
@@ -926,7 +926,7 @@ function paintSettings(){
   ["setStart","setAfter"].forEach(function(id){ var el = document.getElementById(id); if (el) el.disabled = !owner; });
   for (var j=0;j<10;j++){ var e2 = document.getElementById("tg"+j); if (e2) e2.disabled = !owner; }
   document.getElementById("setSave").style.display = owner ? "block" : "none";
-  document.getElementById("setWho").textContent = owner ? "بتتغير من إيميل إبراهيم" : "للعرض بس";
+  document.getElementById("setWho").textContent = owner ? "بتتغير من إيميل د. إبراهيم" : "للعرض بس";
 }
 
 function paintMe(){
@@ -1206,7 +1206,7 @@ function openDayEditor(d){
 function buildDayGrid(){
   var host = document.getElementById("dayGrid");
   var html = '<div class="tg" style="grid-template-columns:1fr 1fr;margin-bottom:2px">' +
-    '<div style="font-size:12px;font-weight:900;color:#12724a;text-align:center">إبراهيم</div>' +
+    '<div style="font-size:12px;font-weight:900;color:#12724a;text-align:center">د. إبراهيم</div>' +
     '<div style="font-size:12px;font-weight:900;color:#6b3fa0;text-align:center">د. هاجر</div></div>';
   DKEYS.forEach(function(k){
     html += '<div class="tg">' +
@@ -1286,7 +1286,7 @@ function showCelebration(){
   var who = PEOPLE[me] ? PEOPLE[me].nm : me;
   document.getElementById("celeTitle").textContent = who + " كمّل هدف النهاردة 🎉";
   document.getElementById("celeSub").textContent = "الصبح والمساء — " + arNum(activeKeys().length) + " أذكار، كل ذكر " + arNum(targetOf()) + " مرة في كل جلسة";
-  document.getElementById("celeNums").innerHTML = 'إبراهيم <span class="num">' + arNum(ib) + '</span> · د. هاجر <span class="num">' + arNum(hg) + '</span>';
+  document.getElementById("celeNums").innerHTML = 'د. إبراهيم <span class="num">' + arNum(ib) + '</span> · د. هاجر <span class="num">' + arNum(hg) + '</span>';
   document.getElementById("celeDua").textContent = DUA;
   lockPanelScroll();
   document.getElementById("celeOverlay").classList.remove("hide");
@@ -1533,7 +1533,7 @@ function fireConfetti(){
 var _origCele = showCelebration;
 showCelebration = function(){
   _origCele();
-  var who = me === "ibrahim" ? "إبراهيم" : "د. هاجر";
+  var who = me === "ibrahim" ? "د. إبراهيم" : "د. هاجر";
   var t = document.getElementById("celeTitle");
   if (t) t.textContent = who + " خلّص هدف النهاردة 🏆";
   var s = document.getElementById("celeSub");
@@ -1634,7 +1634,7 @@ function diffNotes(prev, now){
     if (after > before && me && p !== me){
       out.push({
         ts: stampNow(), from: p, day: parts[0], session: s, dhikr: k, delta: after - before,
-        text: (p === "ibrahim" ? "إبراهيم" : "د. هاجر") + " زوّد " + DH[k].t + " " + arNum(after - before) + " (" + SESS_AR[s] + ")"
+        text: (p === "ibrahim" ? "د. إبراهيم" : "د. هاجر") + " زوّد " + DH[k].t + " " + arNum(after - before) + " (" + SESS_AR[s] + ")"
       });
     }
   }
