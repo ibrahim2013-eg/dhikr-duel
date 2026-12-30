@@ -83,7 +83,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .dtxt.long{max-height:104px;overflow:hidden;position:relative}
 .dtxt.long:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,rgba(251,247,232,0),#fbf7e8)}
 .more{display:block;width:100%;text-align:center;font-size:12.5px;font-weight:800;color:var(--ib2);margin:-4px 0 8px;text-decoration:underline}
-.addrow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:7px}
+.addrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:7px}
+.addrow.minus button{background:#fff;border:2px solid #e7c9c3;color:#a13b2b}
 .addrow button{background:var(--ib);color:#fff;border-radius:14px;padding:13px 2px;font-size:18px;font-weight:900;line-height:1}
 .addrow button:active{transform:scale(.96)}
 .manrow{display:flex;gap:6px;flex-wrap:wrap}
@@ -91,7 +92,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .manrow button{flex:1 1 0;min-width:0;border-radius:14px;padding:12px 4px;font-size:14.5px;font-weight:900;white-space:nowrap}
 .manrow .inc{background:#1f7a4d;color:#fff}
 .manrow .set{background:#fff;border:2px solid #b9d3c6;color:#0c4d32}
-.manrow .undo{background:#fff;border:2px solid #e7c9c3;color:#a13b2b}
+.manrow .undo{background:#fff;border:2px solid #e7c9c3;color:#a13b2b;font-size:13px;padding:12px 2px}
 .manrow button:disabled{opacity:.45}
 
 /* generic card */
@@ -679,15 +680,19 @@ function paintCards(){
       ((k === "ak" || k === "sl") ? '<button class="more" data-more="'+k+'">اعرض النص كامل</button>' : '') +
       '<div class="addrow">' +
         '<button data-add="1" data-k="'+k+'">+١</button>' +
-        '<button data-add="5" data-k="'+k+'">+٥</button>' +
         '<button data-add="10" data-k="'+k+'">+١٠</button>' +
-        '<button data-add="50" data-k="'+k+'">+٥٠</button>' +
+        '<button data-add="100" data-k="'+k+'">+١٠٠</button>' +
+      '</div>' +
+      '<div class="addrow minus">' +
+        '<button data-add="-1" data-k="'+k+'">-١</button>' +
+        '<button data-add="-10" data-k="'+k+'">-١٠</button>' +
+        '<button data-add="-100" data-k="'+k+'">-١٠٠</button>' +
       '</div>' +
       '<div class="manrow">' +
         '<input id="m_'+k+'" type="number" inputmode="numeric" min="0" placeholder="اكتب الرقم">' +
         '<button class="inc" data-man="inc" data-k="'+k+'">زوّد</button>' +
         '<button class="set" data-man="set" data-k="'+k+'">خلّي العدّاد =</button>' +
-        '<button class="undo" data-man="undo" data-k="'+k+'" '+(undoStack[sess][k].length?'':'disabled')+'>رجّع</button>' +
+        '<button class="undo" data-man="undo" data-k="'+k+'" '+(undoStack[sess][k].length?'':'disabled')+'>ارجع خطوة</button>' +
       '</div>' +
     '</div>';
   });
@@ -866,7 +871,7 @@ function flush(){
   });
 }
 
-function add(amount, k){
+function add(amount, k, noTrack){
   if (!email || !me) { askLogin("سجّل إيميلك الأول عشان تقدر تضيف"); return; }
   var d = state.today || todayKey();
   var o = dayObj(d);
@@ -875,7 +880,8 @@ function add(amount, k){
   var next = Math.max(0, prev + amount);
   o[me][sess][k] = next;
   state.totals[me] = Math.max(0, prevTot + (next - prev));
-  if (amount > 0) undoStack[sess][k].push(amount);
+  var applied = next - prev;
+  if (applied && !noTrack) undoStack[sess][k].push(applied);
   paintCardOne(k); paintArena(); paintSess();
   setSync("بيتحفظ…");
   var item = {action:"add", amount: amount, session: sess, dhikr: k};
@@ -883,7 +889,7 @@ function add(amount, k){
     applyState(s); setSync("متزامن ✓");
   }, function(s){
     o[me][sess][k] = prev; state.totals[me] = prevTot;
-    if (amount > 0) undoStack[sess][k].pop();
+    if (applied && !noTrack) undoStack[sess][k].pop();
     paintCardOne(k); paintArena(); paintSess();
     setSync(s.msg || "سجّل إيميلك الأول");
     askLogin(s.msg || "سجّل إيميلك الأول عشان تقدر تضيف");
@@ -941,7 +947,7 @@ document.getElementById("cards").addEventListener("click", function(e){
   if (b.getAttribute("data-man") === "undo") {
     if (!undoStack[sess][k].length) return;
     var amt = undoStack[sess][k].pop();
-    add(-amt, k);
+    add(-amt, k, true);
     setSync("اتشال آخر إضافة");
     return;
   }
