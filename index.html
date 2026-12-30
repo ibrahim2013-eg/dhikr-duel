@@ -810,6 +810,30 @@ function apiWrite(q){
     .catch(function(){ return null; });
 }
 
+/* serialised writes: taps must land in order and never be rolled back by a stale reply */
+var writeChain = Promise.resolve(), inflight = 0;
+function queueWrite(q, onOk, onAuth, onFail){
+  inflight++;
+  writeChain = writeChain.then(function(){
+    return apiWrite(q).then(function(s){
+      inflight--;
+      if (s && s.ok) { if (inflight === 0 && onOk) onOk(s); return s; }
+      if (s && s.ok === false && s.err === "auth" && onAuth) onAuth(s);
+      if (!s && onFail) onFail();
+      return s;
+    });
+  });
+  return writeChain;
+}
+function paintCardOne(k){
+  var v = me ? cnt(me, sess, k) : 0, goal = targetOf();
+  var c = document.getElementById("c_" + k), b = document.getElementById("b_" + k);
+  if (c) c.innerHTML = arNum(v) + ' <small>/ ' + arNum(goal) + '</small>';
+  if (b) b.style.width = (goal ? Math.min(100, Math.round(v*100/goal)) : 0) + '%';
+  var u = document.querySelector('[data-man="undo"][data-k="' + k + '"]');
+  if (u) u.disabled = !undoStack[sess][k].length;
+}
+
 function load(){
   if (!email) return Promise.resolve();
   return apiWrite("ping=1").then(function(s){
@@ -833,13 +857,12 @@ function flush(){
   var q = (item.action === "set")
     ? ("set=" + encodeURIComponent(item.amount) + "&person=" + item.person + "&session=" + item.session + "&dhikr=" + item.dhikr + (item.day ? ("&day=" + item.day) : ""))
     : ("add=" + encodeURIComponent(item.amount) + "&session=" + item.session + "&dhikr=" + item.dhikr);
-  apiWrite(q).then(function(s){
-    if (s && s.ok) { pending.shift(); localStorage.setItem("dd_pending", JSON.stringify(pending)); applyState(s); flush(); return; }
-    if (s && s.ok === false && s.err === "auth") {
-      pending.shift(); localStorage.setItem("dd_pending", JSON.stringify(pending));
-      setSync(s.msg || "سجّل إيميلك الأول");
-      askLogin(s.msg || "سجّل إيميلك الأول");
-    }
+  queueWrite(q, function(s){
+    pending.shift(); localStorage.setItem("dd_pending", JSON.stringify(pending)); applyState(s); flush();
+  }, function(s){
+    pending.shift(); localStorage.setItem("dd_pending", JSON.stringify(pending));
+    setSync(s.msg || "سجّل إيميلك الأول");
+    askLogin(s.msg || "سجّل إيميلك الأول");
   });
 }
 
@@ -853,19 +876,18 @@ function add(amount, k){
   o[me][sess][k] = next;
   state.totals[me] = Math.max(0, prevTot + (next - prev));
   if (amount > 0) undoStack[sess][k].push(amount);
-  paintArena(); paintSess(); paintCards();
+  paintCardOne(k); paintArena(); paintSess();
   setSync("بيتحفظ…");
   var item = {action:"add", amount: amount, session: sess, dhikr: k};
-  apiWrite("add=" + encodeURIComponent(amount) + "&session=" + sess + "&dhikr=" + k).then(function(s){
-    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); return; }
-    if (s && s.ok === false && s.err === "auth") {
-      o[me][sess][k] = prev; state.totals[me] = prevTot;
-      if (amount > 0) undoStack[sess][k].pop();
-      paintArena(); paintSess(); paintCards();
-      setSync(s.msg || "سجّل إيميلك الأول");
-      askLogin(s.msg || "سجّل إيميلك الأول عشان تقدر تضيف");
-      return;
-    }
+  queueWrite("add=" + encodeURIComponent(amount) + "&session=" + sess + "&dhikr=" + k, function(s){
+    applyState(s); setSync("متزامن ✓");
+  }, function(s){
+    o[me][sess][k] = prev; state.totals[me] = prevTot;
+    if (amount > 0) undoStack[sess][k].pop();
+    paintCardOne(k); paintArena(); paintSess();
+    setSync(s.msg || "سجّل إيميلك الأول");
+    askLogin(s.msg || "سجّل إيميلك الأول عشان تقدر تضيف");
+  }, function(){
     pending.push(item);
     localStorage.setItem("dd_pending", JSON.stringify(pending));
     setSync("مفيش نت — الرقم محفوظ على الموبايل وهيتزامن لوحده");
@@ -880,18 +902,15 @@ function setVal(v, k){
   var prevTot = Number(state.totals[me]) || 0;
   o[me][sess][k] = v;
   state.totals[me] = Math.max(0, prevTot + (v - prev));
-  paintArena(); paintSess(); paintCards();
+  paintCardOne(k); paintArena(); paintSess();
   setSync("بيتحفظ…");
-  apiWrite("set=" + encodeURIComponent(v) + "&session=" + sess + "&dhikr=" + k).then(function(s){
-    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); return; }
-    if (s && s.ok === false && s.err === "auth") {
-      o[me][sess][k] = prev; state.totals[me] = prevTot;
-      paintArena(); paintSess(); paintCards();
-      setSync(s.msg || "سجّل إيميلك الأول");
-      askLogin(s.msg || "سجّل إيميلك الأول");
-      return;
-    }
-    setSync("مفيش نت — جرب تاني");
+  queueWrite("set=" + encodeURIComponent(v) + "&session=" + sess + "&dhikr=" + k, function(s){
+    applyState(s); setSync("متزامن ✓");
+  }, function(s){
+    o[me][sess][k] = prev; state.totals[me] = prevTot;
+    paintCardOne(k); paintArena(); paintSess();
+    setSync(s.msg || "سجّل إيميلك الأول");
+    askLogin(s.msg || "سجّل إيميلك الأول");
   });
 }
 
