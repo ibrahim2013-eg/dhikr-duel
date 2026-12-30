@@ -666,7 +666,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 20:15";
+var BUILD = "2026-12-30 20:25";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -791,8 +791,9 @@ function paintHeader(){
   var mn = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][d.getMonth()];
   document.getElementById("dateLine").innerHTML = wd + '<br>' + arNum(d.getDate()) + " " + mn;
   var _ks = activeKeys();
+  var _lbl = (levelNow() === 1) ? (DH[_ks[0]].t + " + " + DH[_ks[1]].t) : DH[_ks[_ks.length - 1]].t;
   document.getElementById("wkLine").innerHTML = '<span class="wk" id="planPill">الأسبوع ' + arNum(levelNow()) +
-    ' · ' + DH[_ks[_ks.length - 1]].t + ' · الخطة</span>';
+    ' · ' + _lbl + ' · الخطة</span>';
   document.getElementById("wkNow").textContent = "الهدف الحالي: " + arNum(targetOf()) + " لكل ذكر في كل جلسة";
 }
 
@@ -1000,7 +1001,7 @@ function queueWrite(q, onOk, onAuth, onFail){
   return writeChain;
 }
 function paintCardOne(k){
-  var v = me ? cnt(me, sess, k) : 0, goal = targetOf();
+  var v = me ? cnt(me, sess, k) : 0, goal = goalOf(k);
   var c = document.getElementById("c_" + k), b = document.getElementById("b_" + k);
   if (c) c.innerHTML = arNum(v) + ' <small>/ ' + arNum(goal) + '</small>';
   if (b) b.style.width = (goal ? Math.min(100, Math.round(v*100/goal)) : 0) + '%';
@@ -1469,7 +1470,7 @@ var _origHeader = paintHeader;
 paintHeader = function(){
   _origHeader();
   var el = document.getElementById("wkLine");
-  if (el) { var _k2 = activeKeys(); el.innerHTML = '<span class="wk" id="planPill2">الأسبوع ' + arNum(levelNow()) + ' · ' + DH[_k2[_k2.length - 1]].t + ' · الخطة</span>'; }
+  if (el) { var _k2 = activeKeys(); var _l2 = (levelNow() === 1) ? (DH[_k2[0]].t + " + " + DH[_k2[1]].t) : DH[_k2[_k2.length - 1]].t; el.innerHTML = '<span class="wk" id="planPill2">الأسبوع ' + arNum(levelNow()) + ' · ' + _l2 + ' · الخطة</span>'; }
 };
 
 /* confetti */
