@@ -1388,7 +1388,7 @@ function initAddHome(){
   if (isIOS && window.innerWidth <= 700) setTimeout(function(){ showAddHome("حطّ البرنامج على شاشة موبايلك", "إزاي؟"); }, 2600);
 }
 
-(function init(){
+function init(){
   initAddHome();
   keepAppOpen();
   var cached = localStorage.getItem("dd_state");
@@ -1409,7 +1409,9 @@ function initAddHome(){
   /* a slow or failed first sync must never leave part of the page blank */
   setTimeout(function(){ try { paintAll(); } catch (e) {} }, 900);
   setTimeout(function(){ try { paintAll(); } catch (e) {} }, 2600);
-})();
+}
+/* run only once the page is fully parsed: an early run used to leave sections blank */
+if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); } else { init(); }
 </script>
 <script>
 /* ===== GAME ENGINE: sound, score pops, lead flash, confetti ===== */
