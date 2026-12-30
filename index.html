@@ -301,6 +301,9 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 #celeTitle{color:#ffd85e;font-size:23px;text-shadow:0 0 18px rgba(255,216,94,.45)}
 #celeNums{color:#7dffc0}
 #celeOverlay .pick button.main{background:linear-gradient(180deg,#ffd85e,#d9a91b);color:#241d06;font-weight:900}
+#celeDua{font-size:16px;line-height:1.9;font-weight:600;color:#f2f7f4}
+.duabox{background:rgba(255,216,94,.10);border:1px solid rgba(255,216,94,.45);border-radius:16px;padding:12px;text-align:center}
+.duabox .lbl{font-size:12.5px;color:#ffd85e;font-weight:900;margin-bottom:6px}
 .celeTrophy{font-size:52px;line-height:1.05;animation:bounce 1.6s ease-in-out infinite}
 #celeConfetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 #celeConfetti i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
@@ -416,9 +419,9 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
     <h3 id="celeTitle">…</h3>
     <p id="celeSub" style="margin-bottom:6px"></p>
     <div id="celeNums" style="font-size:15px;font-weight:900;color:#0c4d32;margin:2px 0 10px"></div>
-    <div style="background:#fff8e1;border:2px solid #ecdba0;border-radius:16px;padding:12px;text-align:center">
-      <div style="font-size:12.5px;color:#8a6f12;font-weight:900;margin-bottom:6px">دعاء</div>
-      <div id="celeDua" style="font-size:16px;line-height:1.9;font-weight:600;color:#2b3a31"></div>
+    <div class="duabox">
+      <div class="lbl">دعاء</div>
+      <div id="celeDua"></div>
     </div>
     <button class="main" id="celeClose">آمين 🤲</button>
   </div>
