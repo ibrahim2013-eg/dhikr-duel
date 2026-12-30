@@ -612,6 +612,19 @@ table th,table td{border-color:var(--edge)}
   </div>
 </div>
 
+<div class="overlay hide" id="cntOverlay">
+  <div class="pick" style="text-align:center">
+    <h3 id="cntTitle">—</h3>
+    <div id="cntSess" style="color:#cfe3da;font-size:13.5px;font-weight:800;margin-bottom:8px">—</div>
+    <button id="cntBig" style="width:100%;border:0;border-radius:26px;padding:20px 0 16px;background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d;font-family:inherit">
+      <div id="cntNum" style="font-size:64px;font-weight:900;line-height:1">٠</div>
+      <div id="cntTarget" style="font-size:15px;font-weight:900;opacity:.75;margin-top:4px">من ١٠٠</div>
+    </button>
+    <div style="font-size:12.5px;color:#9fb8b0;margin-top:8px">دوس على الرقم عشان تزوّد واحد</div>
+    <button class="ghost" id="cntClose" style="margin-top:10px">رجوع</button>
+  </div>
+</div>
+
 <div class="overlay hide" id="planOverlay">
   <div class="pick">
     <h3>خطة اللعب</h3>
@@ -653,7 +666,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 20:20";
+var BUILD = "2026-12-30 20:15";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -683,7 +696,6 @@ var DH = {
 var DKEYS = ["iz","ak","tj","sl","is","sb","hm","kb","hq"];
 /* المستويات: كل أسبوع بيضيف ذكر، ومفيش حاجة بتتشال */
 var LEVEL_KEYS = [
-  ["iz"],
   ["iz","ak"],
   ["iz","ak","tj"],
   ["iz","ak","tj","sl"],
@@ -700,11 +712,11 @@ function levelNow(){
   var t0 = new Date(st + "T00:00:00"), t1 = new Date(todayKey() + "T00:00:00");
   var days = Math.floor((t1 - t0) / 86400000);
   if (!isFinite(days) || days < 0) days = 0;
-  return Math.min(Math.floor(days / 7) + 1, 9);
+  return Math.min(Math.floor(days / 7) + 1, 8);
 }
 function activeKeys(){
   var lv = levelNow();
-  return LEVEL_KEYS[Math.min(lv, 9) - 1] || LEVEL_KEYS[0];
+  return LEVEL_KEYS[Math.min(lv, 8) - 1] || LEVEL_KEYS[0];
 }
 function levelNotice(){
   var lv = levelNow();
@@ -1008,10 +1020,24 @@ function load(){
       return;
     }
     applyState(s);
+    reapplyPending();
     pushDiagOnce();
     setSync("متزامن ✓");
     flush();
   });
+}
+
+function reapplyPending(){
+  if (!pending || !pending.length || !me) return;
+  var d = state.today || todayKey();
+  var o = dayObj(d);
+  pending.forEach(function(it){
+    if (!it || it.action !== "add") return;
+    var k = it.dhikr, s2 = it.session;
+    if (!o[me] || !o[me][s2] || o[me][s2][k] === undefined) return;
+    o[me][s2][k] = Math.max(0, (Number(o[me][s2][k]) || 0) + (Number(it.amount) || 0));
+  });
+  paintAll();
 }
 
 function flush(){
@@ -1040,7 +1066,7 @@ function add(amount, k, noTrack){
   state.totals[me] = Math.max(0, prevTot + (next - prev));
   var applied = next - prev;
   if (applied && !noTrack) undoStack[sess][k].push(applied);
-  paintCardOne(k); paintArena(); paintSess();
+  paintCardOne(k); paintArena(); paintSess(); if (cntK === k) paintCounter();
   setSync("بيتحفظ…");
   var item = {action:"add", amount: amount, session: sess, dhikr: k};
   queueWrite("add=" + encodeURIComponent(amount) + "&session=" + sess + "&dhikr=" + k, function(s){
@@ -1109,6 +1135,13 @@ document.getElementById("cards").addEventListener("click", function(e){
     setSync("اتشال آخر إضافة");
     return;
   }
+});
+
+document.getElementById("cards").addEventListener("click", function(e){
+  if (e.target.closest("button") || e.target.closest("input")) return;
+  var card = e.target.closest(".dcard");
+  if (!card) return;
+  openCounter(card.getAttribute("data-k"));
 });
 
 document.getElementById("sessRow").addEventListener("click", function(e){
@@ -1282,7 +1315,7 @@ window.addEventListener("online", function(){ setSync("رجع النت — بز�
 setInterval(function(){ if (email) load(); }, 30000);
 
 function closePanels(){
-  ["dayOverlay","celeOverlay","pickOverlay","auditOverlay","homeOverlay","planOverlay"].forEach(function(id){
+  ["dayOverlay","celeOverlay","pickOverlay","auditOverlay","homeOverlay","planOverlay","cntOverlay"].forEach(function(id){
     var el = document.getElementById(id);
     if (el) el.classList.add("hide");
   });
@@ -1336,6 +1369,7 @@ function initAddHome(){
   keepAppOpen();
   var cached = localStorage.getItem("dd_state");
   if (cached) { try { var c = JSON.parse(cached); if (c && c.targets) state = c; } catch(e){} }
+  try { reapplyPending(); } catch (e) {}
   if (!state.today) state.today = todayKey();
   paintAll();
   if (!email) { askLogin(""); return; }
@@ -1891,11 +1925,32 @@ function openAudit(){
   try { history.pushState({ panel: "audit" }, ""); } catch (e) {}
 }
 function closeAudit(){ closePanels(); }
+var cntK = "", cntS = "m";
+function openCounter(k){
+  cntK = k; cntS = sess;
+  paintCounter();
+  lockPanelScroll();
+  document.getElementById("cntOverlay").classList.remove("hide");
+  try { history.pushState({ panel: "cnt" }, ""); } catch (e) {}
+}
+function paintCounter(){
+  if (!cntK) return;
+  var t = document.getElementById("cntTitle");
+  if (!t) return;
+  t.textContent = DH[cntK] ? DH[cntK].t : cntK;
+  document.getElementById("cntSess").textContent = (cntS === "m" ? "الصبح" : "المساء") + " · النهاردة";
+  var v = me ? cnt(me, cntS, cntK) : 0;
+  var g = goalOf(cntK);
+  document.getElementById("cntNum").textContent = arNum(v);
+  document.getElementById("cntTarget").textContent = "من " + arNum(g);
+  document.getElementById("cntBig").style.background = (v >= g)
+    ? "linear-gradient(180deg,#ffd85e,#c9a227)" : "linear-gradient(180deg,#14a76c,#0a6b43)";
+}
 function openPlan(){
   var ul = document.getElementById("planList");
   var lv = levelNow();
   var html = "";
-  for (var i = 1; i <= 9; i++) {
+  for (var i = 1; i <= 8; i++) {
     var ks = LEVEL_KEYS[i-1];
     var added = ks[ks.length-1];
     var cur = (i === lv);
@@ -1914,6 +1969,8 @@ function openPlan(){
 }
 document.addEventListener("click", function(e){
   if (e.target.closest("#planPill") || e.target.closest("#planPill2")) { openPlan(); }
+  if (e.target.closest("#cntBig")) { if (cntK) { add(1, cntK); paintCounter(); } return; }
+  if (e.target.closest("#cntClose")) { closePanels(); try { history.back(); } catch (err) {} return; }
   if (e.target.closest("#planClose")) { closePanels(); try { history.back(); } catch (err) {} }
 });
 function openHome(){
