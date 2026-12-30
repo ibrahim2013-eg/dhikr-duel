@@ -1520,8 +1520,10 @@ function charById(id){
   return null;
 }
 
-var HEAD = {ryu:[0.537,0.119],ken:[0.329,0.086],luke:[0.535,0.022],guile:[0.712,0.125],
-            deejay:[0.406,0.022]};
+var HEAD  = {ryu:[0.537,0.119],ken:[0.329,0.086],luke:[0.535,0.022],guile:[0.712,0.125],
+             deejay:[0.406,0.022]};
+var HEADW = {ryu:[0.391,0.189],ken:[0.467,0.030],luke:[0.553,0.122],guile:[0.450,0.030],
+             deejay:[0.436,0.169]};
 function placeCrowns(){
   var hosts = document.querySelectorAll(".figbox.win");
   for (var i = 0; i < hosts.length; i++){
@@ -1530,7 +1532,8 @@ function placeCrowns(){
     var hr = h.getBoundingClientRect(), ir = img.getBoundingClientRect();
     var s = Math.min(ir.width / img.naturalWidth, ir.height / img.naturalHeight);
     var dw = img.naturalWidth * s, dh = img.naturalHeight * s;
-    var hd = HEAD[cr.getAttribute("data-id")] || [0.5, 0.05];
+    var isW = (img.getAttribute("src") || "").indexOf("-win.webp") > -1;
+    var hd = (isW ? HEADW : HEAD)[cr.getAttribute("data-id")] || [0.5, 0.05];
     var x = (ir.left - hr.left) + (ir.width - dw) / 2 + dw * hd[0];
     var y = (ir.top - hr.top) + (ir.height - dh) + dh * hd[1] - 2;
     cr.style.left = x + "px"; cr.style.top = y + "px";
