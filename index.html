@@ -38,7 +38,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .wkline{margin-top:6px;text-align:center}
 .top h1{font-size:20px;margin:0;color:var(--ib2);font-weight:900;line-height:1.2}
 .top .sub{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px}
-.date{font-size:12.5px;color:var(--muted);text-align:left;line-height:1.4;font-weight:700;flex:0 0 auto}
+.date{font-size:13.5px;color:#cfe3da;text-align:left;line-height:1.55;font-weight:800;flex:0 0 auto}
 .wk{display:inline-block;background:var(--gold2);border:1px solid #ecdba0;color:#7a6110;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800}
 
 /* arena */
@@ -175,7 +175,7 @@ body{
 }
 .top h1{color:#fff;font-size:21px;letter-spacing:-.2px}
 .top .sub{color:#9fb6b0}
-.date{color:#7f9a94}
+.date{color:#cfe3da}
 .wk{
   background:linear-gradient(180deg,#3a2f08,#231c06);
   border:1px solid rgba(255,216,94,.55); color:#ffd85e;
@@ -234,6 +234,9 @@ body{
 .tg input{min-width:0;width:100%}
 .dhead .c{color:#5ff0a6;font-size:26px;text-shadow:0 0 14px rgba(62,224,143,.45)}
 .dhead .c small{color:#7f9a94}
+.dcard .dhead{align-items:center}
+.dcard .dhead .c{font-size:30px;font-weight:900;color:#ffd85e;line-height:1;direction:rtl;unicode-bidi:isolate}
+.dcard .dhead .c small{display:block;font-size:12.5px;color:#9fb8b0;font-weight:800;margin-top:4px;text-align:center}
 .dbar{background:#122430;height:11px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 .dbar i{background:linear-gradient(90deg,#2bd489,#9dffd0);box-shadow:0 0 12px rgba(62,224,143,.5);position:relative;overflow:hidden}
 .dbar i.glow:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shine .6s ease-out}
@@ -451,7 +454,7 @@ table th,table td{border-color:var(--edge)}
 .miniwrap{display:flex;align-items:center;gap:8px}
 .miniwrap .mini{flex:1 1 auto}
 .pct{font-size:12.5px;font-weight:900;color:#cfe3da;min-width:38px;text-align:center}
-#pickCharBtn{display:block;width:100%;margin-top:6px;padding:15px;border-radius:16px;background:linear-gradient(180deg,#15333d,#0d2129);border:1px solid #2bd489;color:#7dffc0;font-weight:900;font-size:15.5px}
+#pickCharBtn{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:12;width:44px;height:44px;padding:0;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,216,94,.05);border:1px solid rgba(255,216,94,.22);-webkit-tap-highlight-color:transparent}#pickCharBtn svg{width:22px;height:22px;display:block;opacity:.85}#pickCharBtn:active{background:rgba(255,216,94,.16)}
 </style>
 </head>
 <body>
@@ -470,6 +473,7 @@ table th,table td{border-color:var(--edge)}
 
   <div class="arena">
     <div class="vsrow">
+      <button id="pickCharBtn" aria-label="اختار مقاتلك" title="اختار مقاتلك"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd85e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4 L15.5 14.5"/><path d="M19 4 L8.5 14.5"/><path d="M13 17 L17 13"/><path d="M7 13 L11 17"/><path d="M15.5 14.5 L18 17"/><path d="M8.5 14.5 L6 17"/></svg></button>
       <div class="side ib">
         <div class="nm" id="nmIb">د. إبراهيم <span class="wins" id="wIb">🏆 ٠</span></div>
         <div class="figbox" id="figIb"></div>
@@ -490,11 +494,6 @@ table th,table td{border-color:var(--edge)}
     <div class="ahead" id="ahead">…</div>
   </div>
 
-  <div class="card">
-    <h2>حسابي</h2>
-    <button id="pickCharBtn" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:14px;background:#122430;border:1px solid #2bd489;color:#7dffc0;font-weight:900;font-size:14px">غيّر مقاتلك ⚔️</button>
-    <div class="meout" id="meOut" style="margin-top:8px"></div>
-  </div>
 
 
   <div class="card">
@@ -838,7 +837,7 @@ function paintCards(){
     var long = (k === "ak" || k === "sl") ? " long" : "";
     html += '<div class="dcard" data-k="'+k+'">' +
       '<div class="dhead"><div class="t">'+DH[k].t+'</div>' +
-      '<div class="c" id="c_'+k+'">'+arNum(v)+' <small>/ '+arNum(goal)+'</small></div></div>' +
+      '<div class="c" id="c_'+k+'">'+arNum(v)+'<small>من '+arNum(goal)+'</small></div></div>' +
       '<div class="dbar"><i id="b_'+k+'" style="width:'+pct+'%"></i></div>' +
       '<div class="dtxt'+long+'" id="t_'+k+'">'+DH[k].txt+'</div>' +
       ((k === "ak" || k === "sl") ? '<button class="more" data-more="'+k+'">اعرض النص كامل</button>' : '') +
@@ -865,11 +864,22 @@ function paintCards(){
 
 function paintWeek(){
   var tb = document.getElementById("weekBody");
-  var rows = "";
-  for (var i=0;i<10;i++){
-    var t = (state.targets && state.targets[i]) ? state.targets[i] : (100*(i+1));
-    var cur = (state.week === i+1);
-    rows += '<tr class="'+(cur?"cur":"")+'"><td>الأسبوع '+arNum(i+1)+(cur?' <span class="note">(الحالي)</span>':'')+'</td><td><span class="num">'+arNum(t)+'</span></td><td><span class="num">'+arNum(t)+'</span></td><td><span class="num">'+arNum(t)+'</span></td></tr>';
+  if (!tb) return;
+  var lv = levelNow(), rows = "";
+  for (var i=0;i<8;i++){
+    var keys = LEVEL_KEYS[i] || [];
+    var added = (i === 0) ? (DH[keys[0]].t + " + " + DH[keys[1]].t) : DH[keys[keys.length-1]].t;
+    var goals = {}, gl = [];
+    keys.forEach(function(k){ var g = goalOf(k); if (gl.indexOf(g) < 0) gl.push(g); });
+    gl.sort(function(a,b){ return a-b; });
+    var gtxt = gl.map(arNum).join(" + ");
+    var cur = (lv === i+1);
+    rows += '<tr class="'+(cur?"cur":"")+'">' +
+      '<td>الأسبوع '+arNum(i+1)+(cur?' <span class="note">(إحنا هنا)</span>':'')+
+        '<small style="display:block;font-size:11.5px;color:#9fb8b0;font-weight:800;margin-top:3px">'+added+'</small></td>' +
+      '<td><span class="num">'+gtxt+'</span></td>' +
+      '<td><span class="num">'+gtxt+'</span></td>' +
+      '<td><span class="num">'+gtxt+'</span></td></tr>';
   }
   tb.innerHTML = rows;
 }
@@ -1014,7 +1024,7 @@ function queueWrite(q, onOk, onAuth, onFail){
 function paintCardOne(k){
   var v = me ? cnt(me, sess, k) : 0, goal = goalOf(k);
   var c = document.getElementById("c_" + k), b = document.getElementById("b_" + k);
-  if (c) c.innerHTML = arNum(v) + ' <small>/ ' + arNum(goal) + '</small>';
+  if (c) c.innerHTML = arNum(v) + '<small>من ' + arNum(goal) + '</small>';
   if (b) b.style.width = (goal ? Math.min(100, Math.round(v*100/goal)) : 0) + '%';
   var u = document.querySelector('[data-man="undo"][data-k="' + k + '"]');
   if (u) u.disabled = !undoStack[sess][k].length;
@@ -1078,6 +1088,7 @@ function add(amount, k, noTrack){
   state.totals[me] = Math.max(0, prevTot + (next - prev));
   var applied = next - prev;
   if (applied && !noTrack) undoStack[sess][k].push(applied);
+  try { localStorage.setItem("dd_state", JSON.stringify(state)); } catch (e) {}
   paintCardOne(k); paintArena(); paintSess(); if (cntK === k) paintCounter();
   setSync("بيتحفظ…");
   var item = {action:"add", amount: amount, session: sess, dhikr: k};
@@ -1381,7 +1392,13 @@ function initAddHome(){
   initAddHome();
   keepAppOpen();
   var cached = localStorage.getItem("dd_state");
-  if (cached) { try { var c = JSON.parse(cached); if (c && c.targets) state = c; } catch(e){} }
+  if (cached) { try {
+    var c = JSON.parse(cached);
+    var okShape = c && Array.isArray(c.targets) && c.targets.length &&
+                  c.targets.every(function(x){ return typeof x === "number" && isFinite(x); }) &&
+                  Array.isArray(c.days);
+    if (okShape) { state = c; if (!Array.isArray(state.audit)) state.audit = []; }
+  } catch(e){} }
   try { reapplyPending(); } catch (e) {}
   if (!state.today) state.today = todayKey();
   paintAll();
