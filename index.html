@@ -467,7 +467,10 @@ table th,table td{border-color:var(--edge)}
         <h1>تحدّي الذكر</h1>
         <div class="sub">د. إبراهيم × د. هاجر</div>
       </div>
-      <div class="date" id="dateLine"></div>
+      <div style="display:flex;align-items:flex-start;gap:8px">
+        <button id="muteBtn" aria-label="كتم الصوت" title="كتم الصوت" style="flex:0 0 auto;width:38px;height:38px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;background:rgba(255,216,94,.08);border:1px solid rgba(255,216,94,.35);color:#ffd85e">🔊</button>
+        <div class="date" id="dateLine"></div>
+      </div>
     </div>
   </div>
 
@@ -1397,6 +1400,25 @@ if (document.readyState === "loading") { document.addEventListener("DOMContentLo
 <script>
 /* ===== GAME ENGINE: sound, score pops, lead flash, confetti ===== */
 var soundOn = localStorage.getItem("dd_sound") !== "0";
+function paintMute(){
+  var b = document.getElementById("muteBtn");
+  if (!b) return;
+  b.textContent = soundOn ? "🔊" : "🔇";
+  b.style.color = soundOn ? "#ffd85e" : "#7f9a94";
+  b.style.borderColor = soundOn ? "rgba(255,216,94,.35)" : "rgba(127,154,148,.35)";
+  b.style.background = soundOn ? "rgba(255,216,94,.08)" : "rgba(127,154,148,.08)";
+  b.setAttribute("aria-label", soundOn ? "اكتم الصوت" : "شغّل الصوت");
+}
+function toggleMute(){
+  soundOn = !soundOn;
+  try { localStorage.setItem("dd_sound", soundOn ? "1" : "0"); } catch (e) {}
+  paintMute();
+  if (soundOn) { try { sTap(); } catch (e) {} }
+}
+document.addEventListener("click", function(e){
+  if (e.target.closest("#muteBtn")) { toggleMute(); }
+});
+setTimeout(paintMute, 0);
 var _actx = null;
 function ac(){
   if (!_actx) { try { _actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { _actx = null; } }
