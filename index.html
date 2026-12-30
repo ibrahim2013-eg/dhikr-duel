@@ -494,6 +494,13 @@ table th,table td{border-color:var(--edge)}
   <div id="cards"></div>
 
   <div class="card">
+    <h2>حسابي</h2>
+    <button id="pickCharBtn" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:14px;background:#122430;border:1px solid #2bd489;color:#7dffc0;font-weight:900;font-size:14px">غيّر مقاتلك ⚔️</button>
+    <div class="meout" id="meOut" style="margin-top:8px"></div>
+  </div>
+
+
+  <div class="card">
     <h2>جدول الأسابيع <span id="wkNow">—</span></h2>
     <div style="overflow-x:auto"><table class="wtab"><thead><tr><th>الأسبوع</th><th>الهدف لكل ذكر</th><th>صبح</th><th>مساء</th></tr></thead><tbody id="weekBody"></tbody></table></div>
   </div>
@@ -519,12 +526,6 @@ table th,table td{border-color:var(--edge)}
       <small id="buildTag" style="display:block;margin-top:4px;opacity:.7"></small>
     </div>
     <ul class="notelist" id="noteList"></ul>
-  </div>
-
-  <div class="card">
-    <h2>حسابي</h2>
-    <button id="pickCharBtn" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:14px;background:#122430;border:1px solid #2bd489;color:#7dffc0;font-weight:900;font-size:14px">غيّر مقاتلك ⚔️</button>
-    <div class="meout" id="meOut" style="margin-top:8px"></div>
   </div>
 
   <div class="foot">
@@ -653,7 +654,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 21:20";
+var BUILD = "2026-12-30 21:30";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -788,8 +789,12 @@ function paintArena(){
   var ib = dayTotal("ibrahim"), hg = dayTotal("hagar"), goal = dayGoal();
   document.getElementById("bigIb").textContent = arNum(ib);
   document.getElementById("bigHg").textContent = arNum(hg);
-  document.getElementById("ofIb").innerHTML = 'من <span class="num">' + arNum(goal) + '</span>';
-  document.getElementById("ofHg").innerHTML = 'من <span class="num">' + arNum(goal) + '</span>';
+  var _ksA = activeKeys();
+  var _names = _ksA.map(function(k){ return DH[k].t; }).join(' + ');
+  var _sub = _names + '، ' + arNum(targetOf()) + ' صبح و' + arNum(targetOf()) + ' مساء لكل واحدة';
+  var _ofHtml = 'من <span class="num">' + arNum(goal) + '</span><small style="display:block;font-size:11.5px;line-height:1.55;margin-top:3px;color:#9fb8b0;font-weight:800">' + _sub + '</small>';
+  document.getElementById("ofIb").innerHTML = _ofHtml;
+  document.getElementById("ofHg").innerHTML = _ofHtml;
   document.getElementById("miniIb").style.width = pctOf("ibrahim") + "%";
   document.getElementById("miniHg").style.width = pctOf("hagar") + "%";
   var sum = ib + hg;
@@ -901,6 +906,11 @@ function paintSettings(){
 }
 
 function paintMe(){
+  var el = document.getElementById("meOut");
+  if (el) el.innerHTML = "";
+  return;
+}
+function _unusedPaintMe(){
   var el = document.getElementById("meOut");
   var s2 = state.seat2 || "";
   var html = "";
