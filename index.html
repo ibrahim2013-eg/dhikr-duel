@@ -498,11 +498,6 @@ table th,table td{border-color:var(--edge)}
 
 
   <div class="card">
-    <h2>جدول الأسابيع <span id="wkNow">—</span></h2>
-    <div style="overflow-x:auto"><table class="wtab"><thead><tr><th>الأسبوع</th><th>الهدف لكل ذكر</th><th>صبح</th><th>مساء</th></tr></thead><tbody id="weekBody"></tbody></table></div>
-  </div>
-
-  <div class="card">
     <h2>سجل الأيام <span>آخر ٧ أيام</span></h2>
     <table><thead><tr><th>اليوم</th><th>د. إبراهيم</th><th>د. هاجر</th><th></th></tr></thead><tbody id="daysBody"></tbody></table>
   </div>
@@ -620,7 +615,7 @@ table th,table td{border-color:var(--edge)}
 <div class="overlay hide" id="planOverlay">
   <div class="pick">
     <h3>خطة اللعب</h3>
-    <p>كل أسبوع بيضيف ذكر، ومفيش حاجة بتتشال. كل ذكر ١٠٠ صبح و١٠٠ مساء، ما عدا الاستغفار ٥٠٠ و٥٠٠.</p>
+    <p>كل أسبوع بيضيف ذكر، ومفيش حاجة بتتشال. كل ذكر ١٠٠ مرة في الصبح و١٠٠ في المساء، والاستغفار ٥٠٠ في الصبح و٥٠٠ في المساء.</p>
     <ul id="planList" style="list-style:none;margin:6px 0 0;padding:0 0 14px;max-height:44vh;overflow-y:auto"></ul>
     <button class="ghost" id="planClose" style="position:static;margin-top:10px">رجوع</button>
   </div>
@@ -678,7 +673,7 @@ var DH = {
   iz:{t:"الاستعاذة", txt:"أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ"},
   ak:{t:"آية الكرسي", txt:"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ"},
   tj:{t:"تاج الذكر", txt:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"},
-  sl:{t:"الصلاة على النبي ﷺ", txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ"},
+  sl:{t:"الصلاة على النبي  ﷺ", txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ"},
   is:{t:"الاستغفار", txt:"أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ"},
   sb:{t:"سبحان الله", txt:"سُبْحَانَ اللَّهِ"},
   hm:{t:"الحمد لله", txt:"الْحَمْدُ لِلَّهِ"},
@@ -718,7 +713,7 @@ function levelNotice(){
   try { localStorage.setItem("dd_lvl", String(lv)); } catch(e){}
   var added = [];
   if (lv === 2) added.push("تاج الذكر");
-  if (lv >= 4) added.push("الصلاة على النبي ﷺ");
+  if (lv >= 4) added.push("الصلاة على النبي  ﷺ");
   var msg = "وصلت للمستوى " + arNum(lv) + " — كل الأذكار اللي قبل كده زي ما هي";
   if (added.length) msg += "، واتضاف: " + added.join(" و ");
   return '<div style="margin:10px 0;padding:14px 16px;border-radius:18px;background:#0c4d32;color:#fff;font-weight:900;line-height:1.8;text-align:center">' + msg + '</div>';
@@ -788,7 +783,7 @@ function paintHeader(){
   var _lbl = (levelNow() === 1) ? (DH[_ks[0]].t + " + " + DH[_ks[1]].t) : DH[_ks[_ks.length - 1]].t;
   document.getElementById("wkLine").innerHTML = '<span class="wk" id="planPill">الأسبوع ' + arNum(levelNow()) +
     ' · ' + _lbl + ' · الخطة</span>';
-  document.getElementById("wkNow").textContent = "الهدف الحالي: " + arNum(targetOf()) + " لكل ذكر في كل جلسة";
+  var _wk = document.getElementById("wkNow"); if (_wk) _wk.textContent = "الهدف الحالي: " + arNum(targetOf()) + " لكل ذكر في كل جلسة";
 }
 
 function paintArena(){
@@ -865,24 +860,7 @@ function paintCards(){
 
 function paintWeek(){
   var tb = document.getElementById("weekBody");
-  if (!tb) return;
-  var lv = levelNow(), rows = "";
-  for (var i=0;i<8;i++){
-    var keys = LEVEL_KEYS[i] || [];
-    var added = (i === 0) ? (DH[keys[0]].t + " + " + DH[keys[1]].t) : DH[keys[keys.length-1]].t;
-    var goals = {}, gl = [];
-    keys.forEach(function(k){ var g = goalOf(k); if (gl.indexOf(g) < 0) gl.push(g); });
-    gl.sort(function(a,b){ return a-b; });
-    var gtxt = gl.map(arNum).join(" + ");
-    var cur = (lv === i+1);
-    rows += '<tr class="'+(cur?"cur":"")+'">' +
-      '<td>الأسبوع '+arNum(i+1)+(cur?' <span class="note">(إحنا هنا)</span>':'')+
-        '<small style="display:block;font-size:11.5px;color:#9fb8b0;font-weight:800;margin-top:3px">'+added+'</small></td>' +
-      '<td><span class="num">'+gtxt+'</span></td>' +
-      '<td><span class="num">'+gtxt+'</span></td>' +
-      '<td><span class="num">'+gtxt+'</span></td></tr>';
-  }
-  tb.innerHTML = rows;
+  if (tb) tb.innerHTML = "";
 }
 
 function paintDays(){
@@ -1998,19 +1976,25 @@ function openPlan(){
   var html = "";
   for (var i = 1; i <= 8; i++) {
     var ks = LEVEL_KEYS[i-1];
-    var names = ks.map(function(k){
-      if (k === 'sl') return 'الصلاة على النبي ﷺ بالصيغة الإبراهيمية';
-      if (k === 'is') return 'الاستغفار ١٠٠٠ (٥٠٠ صبح و٥٠٠ مساء)';
-      return DH[k].t;
-    });
-    var addedLbl = names.join(' + ');
-    var cur = (i === lv);
-    var done = (i < lv);
-    html += '<li style="padding:9px 10px;border-radius:12px;margin-bottom:6px;border:1px solid ' + (cur ? '#ffd85e' : '#26505f') +
+    var prev = i > 1 ? LEVEL_KEYS[i-2] : [];
+    var added = ks.filter(function(k){ return prev.indexOf(k) < 0; });
+    var cur = (i === lv), done = (i < lv);
+    var lines = [];
+    var g0 = goalOf(added[0]);
+    var same = added.every(function(k){ return goalOf(k) === g0; });
+    if (same) {
+      var names = added.map(function(k){ return DH[k].t; }).join(' + ');
+      lines.push('<div style="font-size:13px;color:#cfe3da;line-height:1.9">' + names + ' — ' + arNum(g0) + ' مرة في الصبح و' + arNum(g0) + ' في المساء</div>');
+    } else {
+      added.forEach(function(k){
+        lines.push('<div style="font-size:13px;color:#cfe3da;line-height:1.9">' + DH[k].t + ' — ' + arNum(goalOf(k)) + ' مرة في الصبح و' + arNum(goalOf(k)) + ' في المساء</div>');
+      });
+    }
+    if (i > 1) lines.push('<div style="font-size:12px;color:#8fb3aa;margin-top:2px">ومعاهم كل اللي فات زي ما هو</div>');
+    html += '<li style="padding:10px 11px;border-radius:12px;margin-bottom:7px;border:1px solid ' + (cur ? '#ffd85e' : '#26505f') +
       ';background:' + (cur ? '#1b2f22' : '#0f2029') + '">' +
       '<div style="font-weight:900;color:' + (cur ? '#ffd85e' : '#cfe3da') + '">الأسبوع ' + arNum(i) +
-      (cur ? ' — إحنا هنا' : (done ? ' ✓' : '')) + '</div>' +
-      '<div style="font-size:13px;color:#cfe3da;line-height:1.8;white-space:normal;overflow-wrap:anywhere">' + addedLbl + '</div></li>';
+      (cur ? ' — إحنا هنا' : (done ? ' ✓' : '')) + '</div>' + lines.join('') + '</li>';
   }
   ul.innerHTML = html;
   lockPanelScroll();
