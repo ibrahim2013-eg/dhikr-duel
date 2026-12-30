@@ -469,6 +469,24 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
     <button class="auditBtn" id="auditOpen"><b>سجل التعديلات</b><span>اضغط تشوف آخر التغييرات اليدوية</span></button>
   </div>
 
+  <div class="card" id="homeCard">
+    <h2>خلّي التطبيق على الشاشة الرئيسية</h2>
+    <p style="margin:0 0 10px;line-height:1.9">عشان الإشعارات توصل والتطبيق مقفول، لازم يتفتح من أيقونته على الشاشة، مش من المتصفح. الخطوات مرة واحدة بس:</p>
+    <div style="margin:0 0 8px;font-weight:900;color:#0c4d32">على الآيفون (سفاري)</div>
+    <ol style="margin:0 0 12px;padding-inline-start:22px;line-height:2">
+      <li>افتحي الرابط في <b>سفاري</b>.</li>
+      <li>دوسي على زرار <b>المشاركة</b> (المربع اللي فوقه سهم).</li>
+      <li>اختاري <b>إضافة إلى الشاشة الرئيسية</b>، وبعدها <b>إضافة</b>.</li>
+      <li>افتحي التطبيق من الأيقونة الجديدة، ودوسي <b>شغّل إشعارات الموبايل</b>، ووافقي على الإشعارات.</li>
+    </ol>
+    <div style="margin:0 0 8px;font-weight:900;color:#0c4d32">على الأندرويد (كروم)</div>
+    <ol style="margin:0;padding-inline-start:22px;line-height:2">
+      <li>من الثلاث نقط اللي فوق، اختاري <b>إضافة إلى الشاشة الرئيسية</b>.</li>
+      <li>افتحي التطبيق من الأيقونة، ودوسي <b>شغّل إشعارات الموبايل</b>، ووافقي على الإذن.</li>
+    </ol>
+    <p style="margin:12px 0 0;font-size:13px;color:#7a7a6a">لو الإشعارات مش بتوصل، اتأكدي إن التطبيق مفتوح من الأيقونة، وإن الإشعارات مسموحة من إعدادات الموقع.</p>
+  </div>
+
   <div class="card" id="notesCard">
     <h2>الإشعارات <button id="notifToggle">اقفل الإشعارات</button></h2>
     <div class="pushrow">
@@ -580,7 +598,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 19:12";
+var BUILD = "2026-12-30 19:40";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -599,10 +617,42 @@ var PEOPLE = {ibrahim:{nm:"إبراهيم", cls:"ib"}, hagar:{nm:"د. هاجر",
 var DH = {
   iz:{t:"الاستعاذة", txt:"أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ"},
   ak:{t:"آية الكرسي", txt:"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ"},
+  ih:{t:"قل هو الله أحد", txt:"قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ"},
   tj:{t:"تاج الذكر", txt:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"},
   sl:{t:"الصلاة على النبي ﷺ", txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ"}
 };
-var DKEYS = ["iz","ak","tj","sl"];
+var DKEYS = ["iz","ak","ih","tj","sl"];
+/* المستويات: كل أسبوع بيضيف ذكر، ومفيش حاجة بتتشال */
+var LEVEL_KEYS = [
+  ["iz","ak","ih"],
+  ["iz","ak","ih","tj"],
+  ["iz","ak","ih","tj"],
+  ["iz","ak","ih","tj","sl"]
+];
+function levelNow(){
+  var st = state.start || state.today || todayKey();
+  var t0 = new Date(st + "T00:00:00"), t1 = new Date(todayKey() + "T00:00:00");
+  var days = Math.floor((t1 - t0) / 86400000);
+  if (!isFinite(days) || days < 0) days = 0;
+  return Math.min(Math.floor(days / 7) + 1, 4);
+}
+function activeKeys(){
+  var lv = levelNow();
+  return LEVEL_KEYS[Math.min(lv, 4) - 1] || LEVEL_KEYS[0];
+}
+function levelNotice(){
+  var lv = levelNow();
+  var seen = Number(localStorage.getItem("dd_lvl") || 0);
+  if (!seen) { try { localStorage.setItem("dd_lvl", String(lv)); } catch(e){} return ""; }
+  if (lv <= seen) return "";
+  try { localStorage.setItem("dd_lvl", String(lv)); } catch(e){}
+  var added = [];
+  if (lv === 2) added.push("تاج الذكر");
+  if (lv >= 4) added.push("الصلاة على النبي ﷺ");
+  var msg = "وصلت للمستوى " + arNum(lv) + " — كل الأذكار اللي قبل كده زي ما هي";
+  if (added.length) msg += "، واتضاف: " + added.join(" و ");
+  return '<div style="margin:10px 0;padding:14px 16px;border-radius:18px;background:#0c4d32;color:#fff;font-weight:900;line-height:1.8;text-align:center">' + msg + '</div>';
+}
 var DUA = "اللهم اجعل هذا الذكر نورًا لنا في الدنيا وبركة في أعمارنا، واجمع بين قلوبنا على محبتك وطاعتك، وبارك لإبراهيم ود. هاجر في وقتهما وجهدِهما، واجعلنا من الذاكرين الشاكرين، واغفر لنا ولوالدينا. اللهم آمين.";
 
 var email = localStorage.getItem("dd_email") || "";
@@ -637,12 +687,12 @@ function cnt(p, s, k, d){
 function dayTotal(p, d){
   d = d || state.today || todayKey();
   var t = 0;
-  DKEYS.forEach(function(k){ t += cnt(p,"m",k,d) + cnt(p,"e",k,d); });
+  activeKeys().forEach(function(k){ t += cnt(p,"m",k,d) + cnt(p,"e",k,d); });
   return t;
 }
 function sessTotal(p, s, d){
   var t = 0;
-  DKEYS.forEach(function(k){ t += cnt(p,s,k,d); });
+  activeKeys().forEach(function(k){ t += cnt(p,s,k,d); });
   return t;
 }
 function winsOf(p){
@@ -651,7 +701,7 @@ function winsOf(p){
   return n;
 }
 function targetOf(){ return Number(state.target) || 100; }
-function dayGoal(){ return targetOf()*8; }
+function dayGoal(){ return targetOf()*activeKeys().length*2; }
 function pctOf(p){ var g = dayGoal(); return g ? Math.min(100, Math.round(dayTotal(p)*100/g)) : 0; }
 
 function setSync(m){ document.getElementById("syncLine").textContent = m || ""; }
@@ -661,8 +711,8 @@ function paintHeader(){
   var wd = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"][d.getDay()];
   var mn = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][d.getMonth()];
   document.getElementById("dateLine").innerHTML = wd + '<br>' + arNum(d.getDate()) + " " + mn;
-  document.getElementById("wkLine").innerHTML = '<span class="wk">الأسبوع ' + arNum(state.week) +
-    ' — الهدف ' + arNum(targetOf()) + ' لكل ذكر في كل جلسة</span>';
+  document.getElementById("wkLine").innerHTML = '<span class="wk">المستوى ' + arNum(levelNow()) +
+    ' — ' + arNum(activeKeys().length) + ' أذكار، كل ذكر ' + arNum(targetOf()) + ' في كل جلسة</span>';
   document.getElementById("wkNow").textContent = "الهدف الحالي: " + arNum(targetOf()) + " لكل ذكر في كل جلسة";
 }
 
@@ -694,8 +744,8 @@ function paintSess(){
 function paintCards(){
   var host = document.getElementById("cards");
   var goal = targetOf();
-  var html = "";
-  DKEYS.forEach(function(k){
+  var html = levelNotice();
+  activeKeys().forEach(function(k){
     var v = me ? cnt(me, sess, k) : 0;
     var pct = goal ? Math.min(100, Math.round(v*100/goal)) : 0;
     var long = (k === "ak" || k === "sl") ? " long" : "";
@@ -1085,7 +1135,7 @@ function maybeCelebrate(){
   if (!me) return;
   var g = targetOf();
   var done = true;
-  ["m","e"].forEach(function(s){ DKEYS.forEach(function(k){ if (cnt(me,s,k) < g) done = false; }); });
+  ["m","e"].forEach(function(s){ activeKeys().forEach(function(k){ if (cnt(me,s,k) < g) done = false; }); });
   if (!done) return;
   var key = "dd_cele_" + (state.today || todayKey()) + "_" + me;
   if (localStorage.getItem(key) === "1") return;
@@ -1097,7 +1147,7 @@ function showCelebration(){
   var ib = dayTotal("ibrahim"), hg = dayTotal("hagar");
   var who = me === "ibrahim" ? "إبراهيم" : "د. هاجر";
   document.getElementById("celeTitle").textContent = who + " كمّل هدف النهاردة 🎉";
-  document.getElementById("celeSub").textContent = "الصبح والمساء — الأربع أذكار، كل ذكر " + arNum(targetOf()) + " مرة في كل جلسة";
+  document.getElementById("celeSub").textContent = "الصبح والمساء — " + arNum(activeKeys().length) + " أذكار، كل ذكر " + arNum(targetOf()) + " مرة في كل جلسة";
   document.getElementById("celeNums").innerHTML = 'إبراهيم <span class="num">' + arNum(ib) + '</span> · د. هاجر <span class="num">' + arNum(hg) + '</span>';
   document.getElementById("celeDua").textContent = DUA;
   lockPanelScroll();
@@ -1336,7 +1386,7 @@ showCelebration = function(){
   var t = document.getElementById("celeTitle");
   if (t) t.textContent = who + " خلّص هدف النهاردة 🏆";
   var s = document.getElementById("celeSub");
-  if (s) s.textContent = "الصبح والمساء — أربع أذكار، كل ذكر " + arNum(targetOf()) + " مرة في كل جلسة";
+  if (s) s.textContent = "الصبح والمساء — " + arNum(activeKeys().length) + " أذكار، كل ذكر " + arNum(targetOf()) + " مرة في كل جلسة";
   fireConfetti();
   sWin();
   if (!soundOn) return;
