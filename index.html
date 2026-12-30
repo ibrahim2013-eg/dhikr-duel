@@ -1547,7 +1547,7 @@ var CHARS = [
 ];
 var IDLE = {ryu:1, ken:1, luke:1, guile:1, deejay:1};
 var WIN  = {ryu:1, ken:1, luke:1, guile:1, deejay:1};
-var LOSE = {};                 /* filled as each KO clip lands */
+var LOSE = {ryu:1, ken:1, luke:1, guile:1}; /* deejay pending a clean clip */
 var FALLBACK = {ibrahim:"ryu", hagar:"deejay"};
 function charImg(ch, st){
   if (st === "win"  && WIN[ch.id])  return "anim2/" + ch.id + "-win.webp";
