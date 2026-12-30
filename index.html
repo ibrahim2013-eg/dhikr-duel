@@ -469,22 +469,8 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
     <button class="auditBtn" id="auditOpen"><b>سجل التعديلات</b><span>اضغط تشوف آخر التغييرات اليدوية</span></button>
   </div>
 
-  <div class="card" id="homeCard">
-    <h2>خلّي التطبيق على الشاشة الرئيسية</h2>
-    <p style="margin:0 0 10px;line-height:1.9">عشان الإشعارات توصل والتطبيق مقفول، لازم يتفتح من أيقونته على الشاشة، مش من المتصفح. الخطوات مرة واحدة بس:</p>
-    <div style="margin:0 0 8px;font-weight:900;color:#0c4d32">على الآيفون (سفاري)</div>
-    <ol style="margin:0 0 12px;padding-inline-start:22px;line-height:2">
-      <li>افتحي الرابط في <b>سفاري</b>.</li>
-      <li>دوسي على زرار <b>المشاركة</b> (المربع اللي فوقه سهم).</li>
-      <li>اختاري <b>إضافة إلى الشاشة الرئيسية</b>، وبعدها <b>إضافة</b>.</li>
-      <li>افتحي التطبيق من الأيقونة الجديدة، ودوسي <b>شغّل إشعارات الموبايل</b>، ووافقي على الإشعارات.</li>
-    </ol>
-    <div style="margin:0 0 8px;font-weight:900;color:#0c4d32">على الأندرويد (كروم)</div>
-    <ol style="margin:0;padding-inline-start:22px;line-height:2">
-      <li>من الثلاث نقط اللي فوق، اختاري <b>إضافة إلى الشاشة الرئيسية</b>.</li>
-      <li>افتحي التطبيق من الأيقونة، ودوسي <b>شغّل إشعارات الموبايل</b>، ووافقي على الإذن.</li>
-    </ol>
-    <p style="margin:12px 0 0;font-size:13px;color:#7a7a6a">لو الإشعارات مش بتوصل، اتأكدي إن التطبيق مفتوح من الأيقونة، وإن الإشعارات مسموحة من إعدادات الموقع.</p>
+  <div class="card">
+    <button class="auditBtn" id="homeOpen"><b>أضف على الشاشة الرئيسية</b><span>خطوات بسيطة عشان الإشعارات توصل</span></button>
   </div>
 
   <div class="card" id="notesCard">
@@ -566,6 +552,28 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
   </div>
 </div>
 
+<div class="overlay hide" id="homeOverlay">
+  <div class="pick">
+    <h3>أضف على الشاشة الرئيسية</h3>
+    <p>عشان الإشعارات توصل والتطبيق مقفول، لازم يتفتح من أيقونته على الشاشة، مش من المتصفح.</p>
+    <div style="text-align:start;line-height:2;font-size:14px">
+      <div style="font-weight:900;color:#0c4d32;margin-top:8px">على الآيفون (سفاري)</div>
+      <ol style="margin:4px 0 10px;padding-inline-start:20px">
+        <li>افتحي الرابط في <b>سفاري</b>.</li>
+        <li>دوسي على زرار <b>المشاركة</b> (المربع اللي فوقه سهم).</li>
+        <li>اختاري <b>إضافة إلى الشاشة الرئيسية</b>، وبعدها <b>إضافة</b>.</li>
+        <li>افتحي التطبيق من الأيقونة، ودوسي <b>شغّل إشعارات الموبايل</b>، ووافقي.</li>
+      </ol>
+      <div style="font-weight:900;color:#0c4d32">على الأندرويد (كروم)</div>
+      <ol style="margin:4px 0 0;padding-inline-start:20px">
+        <li>من الثلاث نقط اللي فوق، اختاري <b>إضافة إلى الشاشة الرئيسية</b>.</li>
+        <li>افتحي التطبيق من الأيقونة، ودوسي <b>شغّل إشعارات الموبايل</b>، ووافقي.</li>
+      </ol>
+    </div>
+    <button class="ghost" id="homeClose">رجوع</button>
+  </div>
+</div>
+
 <div class="overlay hide" id="dayOverlay">
   <div class="pick">
     <h3>تعديل يوم</h3>
@@ -598,7 +606,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 19:44";
+var BUILD = "2026-12-30 19:50";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -617,17 +625,16 @@ var PEOPLE = {ibrahim:{nm:"إبراهيم", cls:"ib"}, hagar:{nm:"د. هاجر",
 var DH = {
   iz:{t:"الاستعاذة", txt:"أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ"},
   ak:{t:"آية الكرسي", txt:"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ"},
-  ih:{t:"قل هو الله أحد", txt:"قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ"},
   tj:{t:"تاج الذكر", txt:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"},
   sl:{t:"الصلاة على النبي ﷺ", txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ"}
 };
-var DKEYS = ["iz","ak","ih","tj","sl"];
+var DKEYS = ["iz","ak","tj","sl"];
 /* المستويات: كل أسبوع بيضيف ذكر، ومفيش حاجة بتتشال */
 var LEVEL_KEYS = [
-  ["iz","ak","ih"],
-  ["iz","ak","ih","tj"],
-  ["iz","ak","ih","tj"],
-  ["iz","ak","ih","tj","sl"]
+  ["iz","ak"],
+  ["iz","ak","tj"],
+  ["iz","ak","tj"],
+  ["iz","ak","tj","sl"]
 ];
 function levelNow(){
   var st = state.start || state.today || todayKey();
@@ -1203,7 +1210,7 @@ window.addEventListener("online", function(){ setSync("رجع النت — بز�
 setInterval(function(){ if (email) load(); }, 30000);
 
 function closePanels(){
-  ["dayOverlay","celeOverlay","pickOverlay","auditOverlay"].forEach(function(id){
+  ["dayOverlay","celeOverlay","pickOverlay","auditOverlay","homeOverlay"].forEach(function(id){
     var el = document.getElementById(id);
     if (el) el.classList.add("hide");
   });
@@ -1660,7 +1667,7 @@ function browserNotify(n){
     var nn = new Notification("🔔 " + n.text, {
       body: fullDate(n.ts),
       icon: "icon-192.png",
-      badge: "icon-192.png",
+      badge: "notif-96.png",
       tag: "dd-" + n.ts,
       dir: "rtl",
       lang: "ar"
@@ -1812,6 +1819,15 @@ function openAudit(){
   try { history.pushState({ panel: "audit" }, ""); } catch (e) {}
 }
 function closeAudit(){ closePanels(); }
+function openHome(){
+  lockPanelScroll();
+  document.getElementById("homeOverlay").classList.remove("hide");
+  try { history.pushState({ panel: "home" }, ""); } catch (e) {}
+}
+var _homeOpenBtn = document.getElementById("homeOpen");
+if (_homeOpenBtn) _homeOpenBtn.addEventListener("click", openHome);
+var _homeCloseBtn = document.getElementById("homeClose");
+if (_homeCloseBtn) _homeCloseBtn.addEventListener("click", function(){ closePanels(); try { history.back(); } catch (e) {} });
 document.getElementById("auditOpen").addEventListener("click", openAudit);
 document.getElementById("auditClose").addEventListener("click", function(){ closeAudit(); try { history.back(); } catch (e) {} });
 var _pickCancelBtn = document.getElementById("pickCancel");
