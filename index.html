@@ -381,7 +381,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .figbox.win{border-color:rgba(255,216,94,.85);box-shadow:0 0 22px rgba(255,216,94,.35)}
 .figNm{display:none}
 .figbox.sad .fig img{filter:grayscale(1) brightness(.45) contrast(.9)}
-.figbox.sad.loseclip .fig img{filter:saturate(.6) brightness(.85) contrast(1.02);transform:none;object-fit:contain;object-position:center bottom}
+.figbox.sad.loseclip .fig img{filter:none;transform:none;object-fit:contain;object-position:center bottom}
 .figbox.sad.loseclip .fig{animation:none}
 .figbox.sad.loseclip .figbox.sad::before{opacity:.25}
 .figbox.sad::after{content:"💧";position:absolute;top:6px;right:8px;font-size:20px;z-index:3}
@@ -1468,8 +1468,8 @@ paintNotes();
 </script>
 <script>
 /* ===== BROWSER NOTIFICATIONS ===== */
-/* OneSignal مكنسل مؤقتًا: مش محتاجين صلاحية سيرفر عشان نبعت إشعار من المتصفح */
-var OS_ENABLED = false;
+/* OneSignal شغال: التسجيل بيحصل من هنا، والإرسال من السيرفر */
+var OS_ENABLED = true;
 
 function notifSupported(){ return (typeof window.Notification !== "undefined"); }
 
@@ -1487,7 +1487,7 @@ function paintNotifState(){
     s.textContent = "الإشعارات مقفولة من إعدادات المتصفح — افتحها من إعدادات الموقع";
   } else {
     b.classList.remove("hide");
-    s.textContent = "عشان يوصلك إشعار والتطبيق مفتوح في الخلفية";
+    s.textContent = "دوس هنا وشغّل الإشعارات عشان يوصلك تنبيه والتطبيق مقفول";
   }
 }
 
@@ -1712,6 +1712,36 @@ applyState = function(s){
 };
 
 paintArena();
+</script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+/* OneSignal: register this device so the server can push while the app is closed */
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+var OS_APP_ID = "f28e9748-ad89-4882-88e9-7dc30e1ef6d5";
+var _osWho = "";
+function osLogin(OS){
+  try { if (me && me !== _osWho) { _osWho = me; OS.login(me); } } catch (e) {}
+}
+OneSignalDeferred.push(async function(OS){
+  try {
+    await OS.init({
+      appId: OS_APP_ID,
+      serviceWorkerParam: { scope: "/dhikr-duel/" },
+      serviceWorkerPath: "/dhikr-duel/OneSignalSDKWorker.js",
+      promptOptions: { slidedown: { prompts: [] } }
+    });
+  } catch (e) {}
+  window.__OS = OS;
+  osLogin(OS);
+  setInterval(function(){ osLogin(OS); }, 3000);
+});
+document.addEventListener("click", function(e){
+  var b = e.target.closest("#pushBtn");
+  if (!b) return;
+  if (window.__OS && window.__OS.Notifications) {
+    try { window.__OS.Notifications.requestPermission(); } catch (err) {}
+  }
+});
 </script>
 </body>
 </html>
