@@ -124,6 +124,7 @@ tr.cur td{background:#eef7f1;font-weight:900}
 .tg label{font-size:12px;font-weight:800;color:var(--muted);text-align:right;display:block;margin-bottom:3px}
 .wtab td:first-child{text-align:right;font-weight:800;white-space:nowrap}
 .wtab .note{font-size:11.5px;color:var(--muted);font-weight:700}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
 </style>
 </head>
 <body>
@@ -319,8 +320,8 @@ function paintArena(){
   var ib = dayTotal("ibrahim"), hg = dayTotal("hagar"), goal = dayGoal();
   document.getElementById("bigIb").textContent = arNum(ib);
   document.getElementById("bigHg").textContent = arNum(hg);
-  document.getElementById("ofIb").textContent = "من " + arNum(goal);
-  document.getElementById("ofHg").textContent = "من " + arNum(goal);
+  document.getElementById("ofIb").innerHTML = 'من <span class="num">' + arNum(goal) + '</span>';
+  document.getElementById("ofHg").innerHTML = 'من <span class="num">' + arNum(goal) + '</span>';
   document.getElementById("miniIb").style.width = pctOf("ibrahim") + "%";
   document.getElementById("miniHg").style.width = pctOf("hagar") + "%";
   var sum = ib + hg;
@@ -377,7 +378,7 @@ function paintWeek(){
   for (var i=0;i<10;i++){
     var t = (state.targets && state.targets[i]) ? state.targets[i] : (100*(i+1));
     var cur = (state.week === i+1);
-    rows += '<tr class="'+(cur?"cur":"")+'"><td>الأسبوع '+arNum(i+1)+(cur?' <span class="note">(الحالي)</span>':'')+'</td><td>'+arNum(t)+'</td><td>'+arNum(t)+'</td><td>'+arNum(t)+'</td></tr>';
+    rows += '<tr class="'+(cur?"cur":"")+'"><td>الأسبوع '+arNum(i+1)+(cur?' <span class="note">(الحالي)</span>':'')+'</td><td><span class="num">'+arNum(t)+'</span></td><td><span class="num">'+arNum(t)+'</span></td><td><span class="num">'+arNum(t)+'</span></td></tr>';
   }
   tb.innerHTML = rows;
 }
@@ -713,7 +714,7 @@ function showCelebration(){
   var who = me === "ibrahim" ? "إبراهيم" : "د. هاجر";
   document.getElementById("celeTitle").textContent = who + " كمّل هدف النهاردة 🎉";
   document.getElementById("celeSub").textContent = "الصبح والمساء — الأربع أذكار، كل ذكر " + arNum(targetOf()) + " مرة في كل جلسة";
-  document.getElementById("celeNums").innerHTML = "إبراهيم " + arNum(ib) + " · د. هاجر " + arNum(hg);
+  document.getElementById("celeNums").innerHTML = 'إبراهيم <span class="num">' + arNum(ib) + '</span> · د. هاجر <span class="num">' + arNum(hg) + '</span>';
   document.getElementById("celeDua").textContent = DUA;
   document.getElementById("celeOverlay").classList.remove("hide");
   try { history.pushState({panel:"cele"}, ""); } catch(e) {}
