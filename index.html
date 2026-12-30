@@ -222,7 +222,7 @@ body{
   box-shadow:0 8px 20px rgba(0,0,0,.35);
 }
 .dhead .t{color:#eaf6ef}
-.dhead .c{color:#5ff0a6;font-size:24px;text-shadow:0 0 14px rgba(62,224,143,.45)}
+.dhead .c{color:#5ff0a6;font-size:26px;text-shadow:0 0 14px rgba(62,224,143,.45)}
 .dhead .c small{color:#7f9a94}
 .dbar{background:#122430;height:11px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 .dbar i{background:linear-gradient(90deg,#2bd489,#9dffd0);box-shadow:0 0 12px rgba(62,224,143,.5);position:relative;overflow:hidden}
@@ -980,6 +980,7 @@ window.addEventListener("popstate", function(){ closePanels(); keepAppOpen(); })
 var deferredPrompt = null;
 window.addEventListener("beforeinstallprompt", function(e){
   e.preventDefault(); deferredPrompt = e;
+  if (window.innerWidth > 700) return;
   showAddHome("حطّ البرنامج على شاشة موبايلك", "أضف للشاشة");
 });
 function showAddHome(txt, btn){
@@ -1000,7 +1001,7 @@ function initAddHome(){
   var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone;
   if (standalone) return;
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (isIOS) setTimeout(function(){ showAddHome("حطّ البرنامج على شاشة موبايلك", "إزاي؟"); }, 2600);
+  if (isIOS && window.innerWidth <= 700) setTimeout(function(){ showAddHome("حطّ البرنامج على شاشة موبايلك", "إزاي؟"); }, 2600);
 }
 
 (function init(){
