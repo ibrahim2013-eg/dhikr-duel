@@ -111,7 +111,22 @@ tr.cur td{background:#eef7f1;font-weight:900}
 .meout .em{direction:ltr;display:inline-block;font-weight:900;color:#0c4d32}
 
 /* overlays */
-.overlay{position:fixed;inset:0;background:rgba(16,32,26,.62);display:flex;align-items:flex-start;justify-content:center;padding:14px;z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay{position:fixed;inset:0;background:rgba(16,32,26,.72);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay.welcome{background:linear-gradient(165deg,#0c1a23,#17303f 55%,#0c1a23);align-items:center;padding:16px}
+.pick.welcome{max-width:430px;border:0;border-radius:26px;padding:22px 18px 18px;box-shadow:0 18px 44px rgba(0,0,0,.35);text-align:center}
+.wbadge{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(160deg,#17303f,#0c1a23);color:#ffd85e;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 6px 16px rgba(12,26,35,.25)}
+.pick.welcome h3{font-size:24px;color:#0c4d32;margin:0 0 2px;font-weight:900}
+.wsub{font-size:14px;color:#6c6a5e;font-weight:800;margin-bottom:10px}
+.wsub b{color:#12724a}
+.wnames{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.wnames span.pill{font-size:14px;font-weight:900;padding:7px 16px;border-radius:999px;max-width:47%;white-space:nowrap}
+.wnames .ib{background:#e7f4ec;color:#0c4d32;border:2px solid #bfe0cd}
+.wnames .hg{background:#f0e9fa;color:#4a2a72;border:2px solid #d6c4ef}
+.wnames .x{font-weight:900;color:#c9a227;font-size:16px}
+.whint{font-size:14px;color:#5d6b62;font-weight:700;margin:0 0 12px;line-height:1.6}
+.pick.welcome input{margin-bottom:10px;border-color:#d9e4dc}
+.pick.welcome button.main{padding:16px;font-size:18px;border-radius:16px;margin-top:2px}
+.wfoot{font-size:11.5px;color:#9a988a;margin-top:10px;font-weight:700}
 .pick{background:var(--card);border-radius:22px;padding:16px 14px;max-width:430px;width:100%;text-align:center;border:3px solid var(--ib);margin:auto}
 .pick h3{margin:0 0 4px;font-size:20px;color:var(--ib2)}
 .pick p{margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.6}
@@ -237,13 +252,17 @@ tr.cur td{background:#eef7f1;font-weight:900}
   </div>
 </div>
 
-<div class="overlay" id="loginOverlay">
-  <div class="pick">
-    <h3>الدخول</h3>
-    <p>اكتب إيميلك (إيميل إبراهيم أو إيميل د. هاجر) — البرنامج بيفتكرك بعد كده</p>
+<div class="overlay welcome" id="loginOverlay">
+  <div class="pick welcome">
+    <div class="wbadge">⚔️</div>
+    <h3>تحدّي الذكر</h3>
+    <div class="wsub">الاستعاذة · آية الكرسي · تاج الذكر · الصلاة على النبي</div>
+    <div class="wnames"><span class="pill ib">إبراهيم</span><span class="x">×</span><span class="pill hg">د. هاجر</span></div>
+    <p class="whint">اكتب إيميلك عشان نعرف مكانك في التحدّي</p>
     <input id="emailInput" type="email" inputmode="email" placeholder="name@gmail.com" autocomplete="email">
-    <button class="main" id="loginBtn">دخول</button>
+    <button class="main" id="loginBtn">يلا نبدأ</button>
     <div class="err" id="loginErr"></div>
+    <div class="wfoot">١٠ أسابيع · صبح ومساء · أربع أذكار</div>
   </div>
 </div>
 
