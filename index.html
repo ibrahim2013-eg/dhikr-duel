@@ -1081,7 +1081,17 @@ function add(amount, k, noTrack){
   setSync("بيتحفظ…");
   var item = {action:"add", amount: amount, session: sess, dhikr: k};
   queueWrite("add=" + encodeURIComponent(amount) + "&session=" + sess + "&dhikr=" + k, function(s){
-    applyState(s); setSync("متزامن ✓");
+    applyState(s);
+    /* لو رد السيرفر لسه مش شايف الزيادة، منزّلش الرقم على الشاشة — سيب المعروض زي ما هو وظبّطه بعد شوية */
+    var nowDay = dayObj(d);
+    var nowVal = nowDay ? (Number(nowDay[me][sess][k]) || 0) : 0;
+    if (nowVal < next) {
+      var fix = dayObj(d);
+      if (fix) { fix[me][sess][k] = next; state.totals[me] = Math.max(Number(state.totals[me]) || 0, prevTot + (next - prev)); }
+      paintCardOne(k); paintArena(); paintSess(); if (cntK === k) paintCounter();
+      setTimeout(function(){ try { load(); } catch (e) {} }, 1600);
+    }
+    setSync("متزامن ✓");
   }, function(s){
     o[me][sess][k] = prev; state.totals[me] = prevTot;
     if (applied && !noTrack) undoStack[sess][k].pop();
