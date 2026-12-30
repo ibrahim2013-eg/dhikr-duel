@@ -580,7 +580,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 18:22";
+var BUILD = "2026-12-30 18:56";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -1533,37 +1533,29 @@ function paintNotifState(){
 
 var __pushDiag = "";
 var __pushErr = "";
-var __pushRepaired = false;
+var __pushTries = 0;
 async function pushRepair(OS){
   try {
-    if (__pushRepaired || !OS || !OS.User || !OS.User.PushSubscription) return;
+    if (!OS || !OS.User || !OS.User.PushSubscription) return;
     if (!("Notification" in window) || Notification.permission !== "granted") return;
+    if (__pushTries >= 6) return;
     if (!navigator.serviceWorker) return;
     var reg = await navigator.serviceWorker.getRegistration("/dhikr-duel/");
     if (!reg || !reg.pushManager) return;
+    if (!reg.active) { __pushTries++; return; }
     var ps = await reg.pushManager.getSubscription();
     if (ps) return;
-    __pushRepaired = true;
+    __pushTries++;
     try { await OS.User.PushSubscription.optOut(); } catch (e) { try { __pushErr = "out:" + String(e && e.message || e).slice(0,40); } catch (e2) {} }
     await new Promise(function(r){ setTimeout(r, 1200); });
     try { await OS.User.PushSubscription.optIn(); } catch (e) { try { __pushErr = "in:" + String(e && e.message || e).slice(0,40); } catch (e2) {} }
     if (me) { try { OS.login(me); } catch (e) {} }
-  } catch (e) {}
-}
-async function pushDiagUpdate(){
-  try {
-    if (!navigator.serviceWorker) { __pushDiag = "SW:✗"; return; }
-    var regs = await navigator.serviceWorker.getRegistrations();
-    var dh = regs.filter(function(r){ return r.scope.indexOf("/dhikr-duel/") > -1; });
-    var s = "SW:" + (dh.length ? "✓" : "✗");
-    if (dh.length) {
-      try {
-        var ps = await dh[0].pushManager.getSubscription();
-        s += " push:" + (ps ? "✓" : "✗");
-      } catch (e) { s += " push:?"; }
-    }
-    __pushDiag = s;
-  } catch (e) { __pushDiag = "SW:?"; }
+    await new Promise(function(r){ setTimeout(r, 2500); });
+    try {
+      var after = await reg.pushManager.getSubscription();
+      if (!after && !__pushErr) __pushErr = "no-sub-after-optin";
+    } catch (e) {}
+  } catch (e) { try { __pushErr = "repair:" + String(e && e.message || e).slice(0,40); } catch (e2) {} }
 }
 setInterval(function(){ pushDiagUpdate(); try { pushRepair(window.__OS); } catch (e) {} }, 6000);
 function pushDiagSend(){
