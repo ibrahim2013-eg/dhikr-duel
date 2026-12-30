@@ -443,6 +443,11 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .manrow .inc{background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d}
 .manrow .set{background:linear-gradient(180deg,#122a33,#0d1f26)!important;border:1px solid var(--edge)!important;color:#8ee6b4!important}
 .manrow .undo{background:linear-gradient(180deg,#2a1a19,#1d1210)!important;border:1px solid #5b2f2b!important;color:#ff9b8a!important}
+.card input,.card select,.card textarea{background:var(--panel2)!important;border:1px solid var(--edge)!important;color:var(--ink)!important;border-radius:12px;padding:9px 10px;font-family:inherit}
+.card input::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.8)}
+.card label{color:var(--cream2)}
+.wtab th,.wtab td{color:var(--cream2);border-color:var(--edge)}
+table th,table td{border-color:var(--edge)}
 </style>
 </head>
 <body>
@@ -639,7 +644,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 20:05";
+var BUILD = "2026-12-30 20:09";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
