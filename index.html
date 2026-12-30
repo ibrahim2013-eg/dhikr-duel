@@ -580,7 +580,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 18:56";
+var BUILD = "2026-12-30 18:58";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -1534,6 +1534,21 @@ function paintNotifState(){
 var __pushDiag = "";
 var __pushErr = "";
 var __pushTries = 0;
+async function pushDiagUpdate(){
+  try {
+    if (!navigator.serviceWorker) { __pushDiag = "SW:\u2717"; return; }
+    var regs = await navigator.serviceWorker.getRegistrations();
+    var dh = regs.filter(function(r){ return r.scope.indexOf("/dhikr-duel/") > -1; });
+    var s = "SW:" + (dh.length ? "\u2713" : "\u2717");
+    if (dh.length) {
+      try {
+        var ps = await dh[0].pushManager.getSubscription();
+        s += " push:" + (ps ? "\u2713" : "\u2717");
+      } catch (e) { s += " push:?"; }
+    }
+    __pushDiag = s;
+  } catch (e) { __pushDiag = "SW:?"; }
+}
 async function pushRepair(OS){
   try {
     if (!OS || !OS.User || !OS.User.PushSubscription) return;
