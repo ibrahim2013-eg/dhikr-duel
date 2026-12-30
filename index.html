@@ -389,6 +389,8 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .figbox::before{content:"";position:absolute;left:14%;right:14%;bottom:2.5%;height:11px;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.75),rgba(0,0,0,0) 72%);filter:blur(1.5px);pointer-events:none;z-index:0;animation:idleShadow 2.6s ease-in-out infinite}
 .side.hg .figbox .fig,.side.hg .figbox .fig img,.side.hg .figbox::before{animation-delay:-1.3s}
 .figbox.win .fig,.figbox.win .fig img,.figbox.win::before{animation:none}
+.figbox .fig.anim,.figbox .fig.anim img{animation:none}
+.fig.anim img{object-fit:contain;object-position:center bottom}
 .figbox.win::before{opacity:.22}
 </style>
 </head>
@@ -1484,7 +1486,12 @@ var CHARS = [
   { id:"rashid",  nm:"Rashid",  c:"#e8c15a" },
   { id:"dhalsim", nm:"Dhalsim", c:"#e07b22" }
 ];
-function charImg(ch, win){ return win ? ("anim/" + ch.id + "-win.webp") : (ch.id + ".webp"); }
+var IDLE = {ryu:1, ken:1, luke:1, guile:1, zangief:1, blanka:1, dhalsim:1};
+function charImg(ch, win){
+  if (win) return "anim/" + ch.id + "-win.webp";
+  if (IDLE[ch.id]) return "anim2/" + ch.id + ".webp";
+  return ch.id + ".webp";
+}
 function charOf(p){
   var id = (state.chars && state.chars[p]) || "";
   for (var i = 0; i < CHARS.length; i++) if (CHARS[i].id === id) return CHARS[i];
@@ -1497,7 +1504,8 @@ function charById(id){
 
 function figHtml(ch, win){
   if (!ch) return '<span class="figEmpty">؟</span>';
-  return '<span class="fig"><img src="' + charImg(ch, win) + '" alt="' + ch.nm + '" loading="lazy" decoding="async"></span>';
+  var live = (!win && IDLE[ch.id]) ? " anim" : "";
+  return '<span class="fig' + live + '"><img src="' + charImg(ch, win) + '" alt="' + ch.nm + '" loading="lazy" decoding="async"></span>';
 }
 
 /* arena: characters under each name */
