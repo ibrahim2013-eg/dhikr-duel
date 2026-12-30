@@ -315,6 +315,18 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .meout button{color:#ffd85e}
 .addhome{background:#0f2430;border:1px solid #2bd489}
 
+.toast{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));background:linear-gradient(180deg,#17323f,#0d1a21);border:1px solid rgba(255,216,94,.65);border-radius:16px;padding:11px 12px;display:flex;align-items:flex-start;gap:10px;z-index:70;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.toast.in{animation:toastIn .35s cubic-bezier(.2,1.5,.4,1)}
+.toast .body{flex:1;min-width:0;color:#fff}
+.toast .body>div{font-size:15px;font-weight:900;line-height:1.5}
+.toast .body small{display:block;font-size:12px;color:#ffd85e;font-weight:800;margin-top:4px;line-height:1.6}
+.toast button{color:#9fb3ab;font-size:16px;padding:2px 4px;flex:0 0 auto}
+.notelist{list-style:none;margin:0;padding:0;font-size:13.5px}
+.notelist li{border-bottom:1px solid #16303a;padding:8px 0;line-height:1.5}
+.notelist li b{font-weight:900;color:#eaf6ef;font-size:14px}
+.notelist li small{display:block;color:#ffd85e;font-weight:800;font-size:11.5px;margin-top:3px}
+.notelist li.empty{color:#7f9a94;font-size:13px}
+@keyframes toastIn{0%{opacity:0;transform:translateY(-14px) scale(.97)}100%{opacity:1;transform:none}}
 /* motion */
 @keyframes popNum{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
 @keyframes flyUp{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}22%{opacity:1;transform:translate(-50%,-4px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
@@ -383,6 +395,11 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
     <ul class="audit" id="auditList"></ul>
   </div>
 
+  <div class="card" id="notesCard">
+    <h2>الإشعارات <button id="notifToggle">اقفل الإشعارات</button></h2>
+    <ul class="notelist" id="noteList"></ul>
+  </div>
+
   <div class="card">
     <h2>الإعدادات <span id="setWho"></span></h2>
     <div class="tg">
@@ -405,6 +422,11 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
     «فَاذْكُرُونِي أَذْكُرْكُمْ» — الهدف بيتوزّع على جلسة الصبح وجلسة المساء، ولكل ذكر هدفه.
   </div>
   <div class="sync" id="syncLine"></div>
+</div>
+
+<div class="toast hide" id="noteToast">
+  <div class="body"><div id="noteToastT"></div><small id="noteToastS"></small></div>
+  <button id="noteToastX">✕</button>
 </div>
 
 <div class="addhome hide" id="addHome">
@@ -1054,22 +1076,6 @@ function sUndo(){ if (!soundOn) return; tone(320, 0.10, "sine", 0.045); tone(240
 function sLead(){ if (!soundOn) return; [660, 880, 1100].forEach(function(f, i){ tone(f, 0.13, "square", 0.032, i * 0.075); }); }
 function sWin(){ if (!soundOn) return; [523, 659, 784, 1046, 1318].forEach(function(f, i){ tone(f, 0.34, "triangle", 0.055, i * 0.14); }); }
 
-/* sound toggle */
-(function(){
-  var btn = document.createElement("button");
-  btn.id = "sndBtn"; btn.className = "snd"; btn.type = "button";
-  btn.setAttribute("aria-label", "الصوت");
-  btn.textContent = soundOn ? "🔊" : "🔇";
-  var line = document.querySelector(".topline");
-  if (line) line.appendChild(btn);
-  btn.addEventListener("click", function(){
-    soundOn = !soundOn;
-    localStorage.setItem("dd_sound", soundOn ? "1" : "0");
-    btn.textContent = soundOn ? "🔊" : "🔇";
-    if (soundOn) sTap(4);
-  });
-})();
-
 /* score pop + floating delta on the arena */
 function popScore(person, amount){
   var big = document.getElementById(person === "ibrahim" ? "bigIb" : "bigHg");
@@ -1170,6 +1176,163 @@ showCelebration = function(){
 
 /* refresh the level chip after patching */
 paintHeader();
+</script>
+<script>
+/* ===== NOTIFICATIONS: detect the other person's adds + full dates ===== */
+var MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+var WDAYS_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var SESS_AR = { m: "الصبح", e: "المساء" };
+
+function arDigits(s){ return String(s).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+
+function hijriOf(d){
+  var tries = [
+    { locale: "ar-SA-u-ca-islamic-umalqura" },
+    { locale: "ar-SA", opts: { calendar: "islamic-umalqura" } },
+    { locale: "ar-SA-u-ca-islamic" }
+  ];
+  for (var i = 0; i < tries.length; i++){
+    try {
+      var o = {};
+      var fmt = new Intl.DateTimeFormat(tries[i].locale, tries[i].opts || { day: "numeric", month: "long", year: "numeric" });
+      fmt.formatToParts(d).forEach(function(p){
+        if (p.type === "day") o.d = p.value;
+        if (p.type === "month") o.m = p.value;
+        if (p.type === "year") o.y = String(p.value).replace(/[^0-9٠-٩]/g, "");
+      });
+      if (o.d && o.m && o.y) return o;
+    } catch (e) {}
+  }
+  return null;
+}
+
+function fullDate(ts){
+  var d = new Date(String(ts || "").replace(" ", "T") + ":00");
+  if (isNaN(d.getTime())) d = new Date();
+  var g = WDAYS_AR[d.getDay()] + " " + arNum(d.getDate()) + " " + MONTHS_AR[d.getMonth()] + " " + arNum(d.getFullYear());
+  var h = hijriOf(d);
+  return h ? (g + " · " + arDigits(h.d) + " " + h.m + " " + arDigits(h.y) + "هـ") : g;
+}
+
+function stampNow(){
+  var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+function sNote(){
+  if (!soundOn) return;
+  tone(880, 0.12, "sine", 0.05);
+  tone(1174, 0.16, "sine", 0.045, 0.11);
+  tone(1568, 0.2, "triangle", 0.04, 0.24);
+}
+
+function notifyOff(){ return localStorage.getItem("dd_notify_off") === "1"; }
+function myNotes(){ try { return JSON.parse(localStorage.getItem("dd_notes") || "[]"); } catch (e) { return []; } }
+function saveNotes(a){ localStorage.setItem("dd_notes", JSON.stringify(a.slice(0, 40))); }
+
+function showToast(n, extra){
+  var box = document.getElementById("noteToast");
+  if (!box) return;
+  document.getElementById("noteToastT").textContent = "🔔 " + n.text;
+  document.getElementById("noteToastS").textContent = fullDate(n.ts) + (extra > 1 ? " · و" + arNum(extra - 1) + " إشعار كمان" : "");
+  box.classList.remove("hide");
+  box.classList.remove("in"); void box.offsetWidth; box.classList.add("in");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function(){ box.classList.add("hide"); }, 14000);
+}
+
+function snapNow(){
+  var o = {};
+  (state.days || []).forEach(function(d){
+    ["ibrahim", "hagar"].forEach(function(p){
+      ["m", "e"].forEach(function(s){
+        DKEYS.forEach(function(k){
+          var v = Number((((d[p] || {})[s] || {})[k]) || 0);
+          if (v) o[d.d + "|" + p + "|" + s + "|" + k] = v;
+        });
+      });
+    });
+  });
+  return o;
+}
+
+function diffNotes(prev, now){
+  var out = [];
+  for (var key in now){
+    var parts = key.split("|");
+    var p = parts[1], s = parts[2], k = parts[3];
+    var before = Number(prev[key] || 0), after = Number(now[key] || 0);
+    if (after > before && me && p !== me){
+      out.push({
+        ts: stampNow(), from: p, day: parts[0], session: s, dhikr: k, delta: after - before,
+        text: (p === "ibrahim" ? "إبراهيم" : "د. هاجر") + " زوّد " + DH[k].t + " " + arNum(after - before) + " (" + SESS_AR[s] + ")"
+      });
+    }
+  }
+  return out;
+}
+
+function checkNotes(){
+  var now = snapNow();
+  var prevRaw = localStorage.getItem("dd_snap");
+  if (!prevRaw){ localStorage.setItem("dd_snap", JSON.stringify(now)); paintNotes(); return; }
+  var prev = {};
+  try { prev = JSON.parse(prevRaw); } catch (e) { prev = {}; }
+  if (window._skipDiff){ window._skipDiff = false; localStorage.setItem("dd_snap", JSON.stringify(now)); paintNotes(); return; }
+  var fresh = diffNotes(prev, now);
+  localStorage.setItem("dd_snap", JSON.stringify(now));
+  if (fresh.length){
+    var list = fresh.concat(myNotes());
+    saveNotes(list);
+    if (!notifyOff()){ showToast(fresh[0], fresh.length); sNote(); }
+  }
+  paintNotes();
+}
+
+function paintNotes(){
+  var ul = document.getElementById("noteList");
+  if (!ul) return;
+  var list = myNotes();
+  ul.innerHTML = list.length
+    ? list.slice(0, 20).map(function(n){
+        return '<li><b>' + n.text + '</b><small>' + fullDate(n.ts) + '</small></li>';
+      }).join("")
+    : '<li class="empty">مفيش إشعارات لسه — أول ما الطرف التاني يزوّد حاجة هتلاقيها هنا</li>';
+  var t = document.getElementById("notifToggle");
+  if (t) t.textContent = notifyOff() ? "شغّل الإشعارات" : "اقفل الإشعارات";
+}
+
+var _origApplyState = applyState;
+applyState = function(s){
+  _origApplyState(s);
+  checkNotes();
+};
+
+document.addEventListener("click", function(e){
+  var t = e.target.closest("#notifToggle");
+  if (t){
+    var off = notifyOff();
+    localStorage.setItem("dd_notify_off", off ? "0" : "1");
+    paintNotes();
+    setSync(off ? "الإشعارات شغالة ✓" : "الإشعارات مقفولة");
+    return;
+  }
+  var x = e.target.closest("#noteToastX");
+  if (x) { document.getElementById("noteToast").classList.add("hide"); return; }
+  var card = e.target.closest("#noteToast");
+  if (card) {
+    document.getElementById("noteToast").classList.add("hide");
+    var nc = document.getElementById("notesCard");
+    if (nc) nc.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+});
+
+(function(){
+  var a = add; add = function(amount, k){ window._skipDiff = true; return a(amount, k); };
+  var v = setVal; setVal = function(x, k){ window._skipDiff = true; return v(x, k); };
+})();
+
+paintNotes();
 </script>
 </body>
 </html>
