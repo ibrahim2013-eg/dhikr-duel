@@ -616,8 +616,8 @@ table th,table td{border-color:var(--edge)}
   <div class="pick" style="text-align:center">
     <h3 id="cntTitle">—</h3>
     <div id="cntSess" style="color:#cfe3da;font-size:13.5px;font-weight:800;margin-bottom:8px">—</div>
-    <button id="cntBig" style="width:100%;border:0;border-radius:26px;padding:18px 8px 16px;background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d;font-family:inherit">
-      <div id="cntNum" style="font-size:104px;font-weight:900;line-height:.95;white-space:nowrap">٠</div>
+    <button id="cntBig" style="width:100%;border:0;border-radius:26px;padding:14px 8px 14px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d;font-family:inherit">
+      <div id="cntNum" style="font-size:140px;font-weight:900;line-height:1;white-space:nowrap;text-align:center">٠</div>
       <div id="cntTarget" style="font-size:18px;font-weight:900;opacity:.85;margin-top:8px;white-space:nowrap">من ١٠٠</div>
     </button>
     <div style="font-size:13.5px;color:#cfe3da;font-weight:800;margin-top:10px">دوس على الرقم عشان تزوّد واحد</div>
@@ -666,7 +666,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 20:40";
+var BUILD = "2026-12-30 20:45";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -1945,7 +1945,7 @@ function paintCounter(){
   var el = document.getElementById("cntNum");
   el.textContent = arNum(v);
   var digits = String(arNum(v)).length;
-  el.style.fontSize = (digits <= 2 ? 104 : digits === 3 ? 96 : 76) + "px";
+  el.style.fontSize = (digits <= 2 ? 140 : digits === 3 ? 122 : 100) + "px";
   document.getElementById("cntTarget").textContent = "من " + arNum(g);
   document.getElementById("cntBig").style.background = (v >= g)
     ? "linear-gradient(180deg,#ffd85e,#c9a227)" : "linear-gradient(180deg,#14a76c,#0a6b43)";
