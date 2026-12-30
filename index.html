@@ -723,7 +723,11 @@ function levelNotice(){
   if (added.length) msg += "، واتضاف: " + added.join(" و ");
   return '<div style="margin:10px 0;padding:14px 16px;border-radius:18px;background:#0c4d32;color:#fff;font-weight:900;line-height:1.8;text-align:center">' + msg + '</div>';
 }
-var DUA = "اللهم اجعل هذا الذكر نورًا لنا في الدنيا وبركة في أعمارنا، واجمع بين قلوبنا على محبتك وطاعتك، وبارك لد. إبراهيم ود. هاجر في وقتهما وجهدِهما، واجعلنا من الذاكرين الشاكرين، واغفر لنا ولوالدينا. اللهم آمين.";
+var DUAS = {
+  one: "اللهم لك الحمد حمدًا كثيرًا طيبًا مباركًا فيه، كما ينبغي لجلال وجهك وعظيم سلطانك. اللهم تقبّل منا جميعًا ما ذكرناك به، وضاعفه لنا، واجعلنا من الذاكرين الشاكرين، وأدم على قلوبنا حلاوة ذكرك، واجعل ألسنتنا رطبة بذكرك في كل حال، وارزقنا الإخلاص في القول والعمل، واجمع قلوبنا على طاعتك ومحبتك. اللهم آمين.",
+  both: "اللهم لك الحمد أن بلّغتنا هذا اليوم ووفّقتنا فيه لذكرك. اللهم اجمع بين قلوبنا على محبتك وطاعتك، واجعلنا إخوة فيك متعاونين على البر والتقوى، وبارك لنا في أعمارنا وأعمالنا، واغفر لنا ولوالدينا، واجعل هذا الذكر أنسًا لنا في قبورنا وشفيعًا لنا يوم نلقاك. اللهم آمين.",
+  none: "اللهم لا تحرمنا أجر ما ذكرناك به ولو كان قليلًا، واقبل منا القليل كما تقبل الكثير. اللهم اجعل ألسنتنا رطبة بذكرك في كل حال، واجعل لنا في كل يوم نصيبًا من ذكرك ولو كلمة، وافتح لنا أبواب طاعتك، وأعنا ولا تكلنا إلى أنفسنا، وارزقنا أن نبدأ من جديد بنية صادقة. اللهم آمين."
+};
 
 var email = localStorage.getItem("dd_email") || "";
 var me = localStorage.getItem("dd_me") || "";
@@ -1268,7 +1272,10 @@ function showCelebration(){
   document.getElementById("celeTitle").textContent = who + " كمّل هدف النهاردة 🎉";
   document.getElementById("celeSub").textContent = "الصبح والمساء — " + arNum(activeKeys().length) + " أذكار، كل ذكر " + arNum(targetOf()) + " مرة في كل جلسة";
   document.getElementById("celeNums").innerHTML = 'د. إبراهيم <span class="num">' + arNum(ib) + '</span> · د. هاجر <span class="num">' + arNum(hg) + '</span>';
-  document.getElementById("celeDua").textContent = DUA;
+  var goal = dayGoal();
+  var ibOk = (ib >= goal), hgOk = (hg >= goal);
+  var st = (ibOk && hgOk) ? "both" : ((ibOk || hgOk) ? "one" : "none");
+  document.getElementById("celeDua").textContent = DUAS[st];
   lockPanelScroll();
   document.getElementById("celeOverlay").classList.remove("hide");
   try { history.pushState({panel:"cele"}, ""); } catch(e) {}
