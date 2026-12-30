@@ -1514,13 +1514,30 @@ function paintNotifState(){
   }
 }
 
+var __pushDiag = "";
+async function pushDiagUpdate(){
+  try {
+    if (!navigator.serviceWorker) { __pushDiag = "SW:✗"; return; }
+    var regs = await navigator.serviceWorker.getRegistrations();
+    var dh = regs.filter(function(r){ return r.scope.indexOf("/dhikr-duel/") > -1; });
+    var s = "SW:" + (dh.length ? "✓" : "✗");
+    if (dh.length) {
+      try {
+        var ps = await dh[0].pushManager.getSubscription();
+        s += " push:" + (ps ? "✓" : "✗");
+      } catch (e) { s += " push:?"; }
+    }
+    __pushDiag = s;
+  } catch (e) { __pushDiag = "SW:?"; }
+}
+setInterval(function(){ pushDiagUpdate(); }, 6000);
 function pushRegTxt(){
   try {
     var OS = window.__OS;
     if (!OS || !OS.User || !OS.User.PushSubscription) return " · الجهاز لسه بيتسجّل…";
     if (OS.User.PushSubscription.optedIn && OS.User.PushSubscription.id){
       var sid = String(OS.User.PushSubscription.id).replace(/-/g, "").slice(0, 6);
-      return " · الجهاز متسجّل ✓ " + (OS.User.externalId || "بلا اسم") + " " + sid;
+      return " · الجهاز متسجّل ✓ " + (OS.User.externalId || "بلا اسم") + " " + sid + (window.__pushDiag ? " · " + window.__pushDiag : "");
     }
     return " · الجهاز مش متسجّل — افتح البرنامج من أيقونته على الشاشة";
   } catch (e) { return ""; }
