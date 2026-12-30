@@ -1504,7 +1504,7 @@ function paintNotifState(){
   var p = Notification.permission;
   if (p === "granted"){
     b.classList.add("hide");
-    s.textContent = "إشعارات الموبايل شغالة ✓ — بتوصل والتطبيق مفتوح في الخلفية، ولو قفلته مش هتوصل";
+    s.textContent = "إشعارات الموبايل شغالة ✓ — بتوصل والتطبيق مفتوح في الخلفية، ولو قفلته مش هتوصل" + pushRegTxt();
   } else if (p === "denied"){
     b.classList.add("hide");
     s.textContent = "الإشعارات مقفولة من إعدادات المتصفح — افتحها من إعدادات الموقع";
@@ -1514,6 +1514,14 @@ function paintNotifState(){
   }
 }
 
+function pushRegTxt(){
+  try {
+    var OS = window.__OS;
+    if (!OS || !OS.User || !OS.User.PushSubscription) return " · الجهاز لسه بيتسجّل…";
+    if (OS.User.PushSubscription.optedIn && OS.User.PushSubscription.id) return " · الجهاز متسجّل ✓";
+    return " · الجهاز مش متسجّل — افتح البرنامج من أيقونته على الشاشة";
+  } catch (e) { return ""; }
+}
 function browserNotify(n){
   if (!notifSupported() || Notification.permission !== "granted") return false;
   try {
@@ -1745,6 +1753,15 @@ paintArena();
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 var OS_APP_ID = "f28e9748-ad89-4882-88e9-7dc30e1ef6d5";
 var _osWho = "";
+function osEnsureSub(OS){
+  try {
+    if (!OS || !OS.User || !OS.User.PushSubscription) return;
+    var perm = (OS.Notifications && OS.Notifications.permission) || (window.Notification && Notification.permission);
+    if (perm === "granted" && OS.User.PushSubscription.optedIn === false){
+      OS.User.PushSubscription.optIn();
+    }
+  } catch (e) {}
+}
 function osLogin(OS){
   try { if (me && me !== _osWho) { _osWho = me; OS.login(me); } } catch (e) {}
 }
@@ -1759,7 +1776,8 @@ OneSignalDeferred.push(async function(OS){
   } catch (e) {}
   window.__OS = OS;
   osLogin(OS);
-  setInterval(function(){ osLogin(OS); }, 3000);
+  osEnsureSub(OS);
+  setInterval(function(){ osLogin(OS); osEnsureSub(OS); try { paintNotifState(); } catch(e) {} }, 5000);
 });
 document.addEventListener("click", function(e){
   var b = e.target.closest("#pushBtn");
