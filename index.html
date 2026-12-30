@@ -474,6 +474,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
     <div class="pushrow">
       <button id="pushBtn" class="hide">شغّل إشعارات الموبايل</button>
       <small id="pushState"></small>
+      <small id="buildTag" style="display:block;margin-top:4px;opacity:.7"></small>
     </div>
     <ul class="notelist" id="noteList"></ul>
   </div>
@@ -579,6 +580,20 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbwii8LqvQyh6eEXNtsou0z3gq4YtQxF3hTCgTlWScf3en4TEgoXc2nu-LkN9kciBBnV/exec";
+var BUILD = "2026-12-30 17:33";
+function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
+function checkBuild(){
+  try {
+    if (sessionStorage.getItem("dd_reloaded") === BUILD) return;
+  } catch (e) {}
+  fetch("index.html?bc=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
+    var m = t.match(/var BUILD = "([^"]+)"/);
+    if (m && m[1] && m[1] !== BUILD) {
+      try { sessionStorage.setItem("dd_reloaded", m[1]); } catch (e) {}
+      location.replace(location.pathname + "?v=" + Date.now());
+    }
+  }).catch(function(){});
+}
 var SHEET_URL = "https://docs.google.com/spreadsheets/d/1tCq2oh-6bY_DIovzy2keS41zkhpJlO56egnrCgeY9Es/edit";
 var PEOPLE = {ibrahim:{nm:"إبراهيم", cls:"ib"}, hagar:{nm:"د. هاجر", cls:"hg"}};
 var DH = {
@@ -799,7 +814,7 @@ function paintMe(){
   if (la) la.addEventListener("click", function(){ document.getElementById("loginOverlay").classList.remove("hide"); });
 }
 
-function paintAll(){ paintHeader(); paintArena(); paintSess(); paintCards(); paintWeek(); paintDays(); paintAudit(); paintSettings(); paintMe(); }
+function paintAll(){ paintHeader(); paintArena(); paintSess(); paintCards(); paintWeek(); paintDays(); paintAudit(); paintSettings(); paintMe(); showBuild(); }
 
 function applyState(s){
   if (!s || s.ok !== true) return;
@@ -1130,7 +1145,8 @@ document.getElementById("loginBtn").addEventListener("click", function(){
   });
 });
 
-document.addEventListener("visibilitychange", function(){ if (!document.hidden) load(); });
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) { load(); checkBuild(); } });
+setTimeout(checkBuild, 4000);
 window.addEventListener("online", function(){ setSync("رجع النت — بزامن…"); load(); });
 setInterval(function(){ if (email) load(); }, 30000);
 
@@ -1792,6 +1808,12 @@ function osEnsureSub(OS){
 function osLogin(OS){
   try { if (me && me !== _osWho) { _osWho = me; OS.login(me); } } catch (e) {}
 }
+/* register the worker ourselves so the SDK always has one, even if its own timing fails */
+try {
+  if (navigator.serviceWorker && navigator.serviceWorker.register) {
+    navigator.serviceWorker.register("/dhikr-duel/OneSignalSDKWorker.js", { scope: "/dhikr-duel/" }).catch(function(){});
+  }
+} catch (e) {}
 OneSignalDeferred.push(async function(OS){
   try {
     await OS.init({
