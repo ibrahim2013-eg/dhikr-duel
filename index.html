@@ -837,6 +837,14 @@ function paintSess(){
 
 function paintCards(){
   var host = document.getElementById("cards");
+  /* لو الكروت اللي على الشاشة هي نفسها، بنحدّث الأرقام مكانها — مش بنعيد بناء الكروت
+     عشان الإصبع ما يقعش على زرار اتشال من الشاشة في نفس اللحظة */
+  var ks0 = activeKeys();
+  var have = [].slice.call(host.querySelectorAll(".dcard")).map(function(c){ return c.getAttribute("data-k"); });
+  if (have.length === ks0.length && have.every(function(k, i){ return k === ks0[i]; })) {
+    ks0.forEach(function(k){ try { paintCardOne(k); } catch (e) {} });
+    return;
+  }
   var goal = targetOf();
   var html = levelNotice();
   activeKeys().forEach(function(k){
@@ -1034,15 +1042,18 @@ var writeChain = Promise.resolve(), inflight = 0, writeSeq = 0, dayLock = "";
 function curDay(){ return dayLock || state.today || todayKey(); }
 function queueWrite(q, onOk, onAuth, onFail){
   inflight++; writeSeq++;
+  /* الطابور ما ينكسرش أبدًا: أي خطأ في رد أو في الرسم بيتاكل، والكتابة اللي بعده بتكمل */
   writeChain = writeChain.then(function(){
-    return apiWrite(q).then(function(s){
+    return apiWrite(q).then(function(s){ return s; }, function(){ return null; }).then(function(s){
       inflight--;
-      if (s && s.ok) { if (inflight === 0 && onOk) onOk(s); return s; }
-      if (s && s.ok === false && s.err === "auth" && onAuth) onAuth(s);
-      if (!s && onFail) onFail();
+      try {
+        if (s && s.ok) { if (inflight === 0 && onOk) onOk(s); return s; }
+        if (s && s.ok === false && s.err === "auth" && onAuth) onAuth(s);
+        if (!s && onFail) onFail();
+      } catch (e) { }
       return s;
     });
-  });
+  }).catch(function(){ inflight = 0; return null; });
   return writeChain;
 }
 function paintCardOne(k){
