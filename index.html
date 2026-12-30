@@ -992,7 +992,9 @@ function paintAll(){ paintHeader(); paintArena(); paintSess(); paintCards(); pai
 
 function applyState(s){
   if (!s || s.ok !== true) return;
-  state.today = s.today || state.today;
+  /* اليوم بيتثبّت أول ما الصفحة تفتح — ما بيتغيّرش في نص العدّ، عشان الرقم ما يقلبش بين يومين */
+  if (!dayLock) { dayLock = s.today || state.today || todayKey(); }
+  state.today = dayLock;
   state.week = s.week || state.week;
   state.weekNo = s.weekNo || state.weekNo;
   if (s.resetAt && s.resetAt !== (localStorage.getItem("dd_reset") || "")) {
@@ -1028,9 +1030,10 @@ function apiWrite(q){
 }
 
 /* serialised writes: taps must land in order and never be rolled back by a stale reply */
-var writeChain = Promise.resolve(), inflight = 0;
+var writeChain = Promise.resolve(), inflight = 0, writeSeq = 0, dayLock = "";
+function curDay(){ return dayLock || state.today || todayKey(); }
 function queueWrite(q, onOk, onAuth, onFail){
-  inflight++;
+  inflight++; writeSeq++;
   writeChain = writeChain.then(function(){
     return apiWrite(q).then(function(s){
       inflight--;
@@ -1053,6 +1056,9 @@ function paintCardOne(k){
 
 function load(){
   if (!email) return Promise.resolve();
+  /* ما نبعتش قراءة والسيرفر بيتكتب عليه — الرد ممكن يكون قديم ويقلب الرقم */
+  if (inflight > 0) { setTimeout(function(){ try { load(); } catch (e) {} }, 1200); return Promise.resolve(); }
+  var seq0 = writeSeq;
   return apiWrite("ping=1").then(function(s){
     if (!s) { setSync("مفيش نت — بتحاول تاني لوحدك"); try { paintAll(); } catch (e) {} return; }
     if (s.ok === false && s.err === "auth") {
@@ -1062,6 +1068,8 @@ function load(){
       askLogin(s.msg || "الإيميل ده مش مسموح — سجّل إيميلك الأول");
       return;
     }
+    /* حصلت كتابة بعد ما الرد ده اتبعت؟ يبقى الرد قديم — ما ينزلش على الشاشة */
+    if (seq0 !== writeSeq || inflight > 0) { setTimeout(function(){ try { load(); } catch (e) {} }, 1500); return; }
     applyState(s);
     reapplyPending();
     pushDiagOnce();
@@ -1072,7 +1080,7 @@ function load(){
 
 function reapplyPending(){
   if (!pending || !pending.length || !me) return;
-  var d = state.today || todayKey();
+  var d = curDay();
   var o = dayObj(d);
   pending.forEach(function(it){
     if (!it || it.action !== "add") return;
@@ -1088,7 +1096,7 @@ function flush(){
   var item = pending[0];
   var q = (item.action === "set")
     ? ("set=" + encodeURIComponent(item.amount) + "&person=" + item.person + "&session=" + item.session + "&dhikr=" + item.dhikr + (item.day ? ("&day=" + item.day) : ""))
-    : ("add=" + encodeURIComponent(item.amount) + "&session=" + item.session + "&dhikr=" + item.dhikr);
+    : ("add=" + encodeURIComponent(item.amount) + "&session=" + item.session + "&dhikr=" + item.dhikr + (item.day ? ("&day=" + item.day) : ""));
   queueWrite(q, function(s){
     pending.shift(); localStorage.setItem("dd_pending", JSON.stringify(pending)); applyState(s); flush();
   }, function(s){
@@ -1100,7 +1108,7 @@ function flush(){
 
 function add(amount, k, noTrack){
   if (!email || !me) { askLogin("سجّل إيميلك الأول عشان تقدر تضيف"); return; }
-  var d = state.today || todayKey();
+  var d = curDay();
   var o = dayObj(d);
   var prev = Number(o[me][sess][k]) || 0;
   var prevTot = Number(state.totals[me]) || 0;
@@ -1112,8 +1120,10 @@ function add(amount, k, noTrack){
   try { localStorage.setItem("dd_state", JSON.stringify(state)); } catch (e) {}
   paintCardOne(k); paintArena(); paintSess(); if (cntK === k) paintCounter();
   setSync("بيتحفظ…");
-  var item = {action:"add", amount: amount, session: sess, dhikr: k};
-  queueWrite("add=" + encodeURIComponent(amount) + "&session=" + sess + "&dhikr=" + k, function(s){
+  /* لو مفيش تغيير فعلي (ناقص عند صفر) مفيش أي كتابة للسيرفر */
+  if (!applied) { setSync("متزامن ✓"); return; }
+  var item = {action:"add", amount: applied, session: sess, dhikr: k, day: d};
+  queueWrite("add=" + encodeURIComponent(applied) + "&session=" + sess + "&dhikr=" + k + "&day=" + encodeURIComponent(d), function(s){
     applyState(s);
     /* لو رد السيرفر لسه مش شايف الزيادة، منزّلش الرقم على الشاشة — سيب المعروض زي ما هو وظبّطه بعد شوية */
     var nowDay = dayObj(d);
@@ -1140,7 +1150,7 @@ function add(amount, k, noTrack){
 
 function setVal(v, k){
   if (!email || !me) { askLogin("سجّل إيميلك الأول عشان تقدر تضيف"); return; }
-  var d = state.today || todayKey();
+  var d = curDay();
   var o = dayObj(d);
   var prev = Number(o[me][sess][k]) || 0;
   var prevTot = Number(state.totals[me]) || 0;
@@ -1148,7 +1158,7 @@ function setVal(v, k){
   state.totals[me] = Math.max(0, prevTot + (v - prev));
   paintCardOne(k); paintArena(); paintSess();
   setSync("بيتحفظ…");
-  queueWrite("set=" + encodeURIComponent(v) + "&session=" + sess + "&dhikr=" + k + "&src=setbtn", function(s){
+  queueWrite("set=" + encodeURIComponent(v) + "&session=" + sess + "&dhikr=" + k + "&day=" + encodeURIComponent(d) + "&src=setbtn", function(s){
     applyState(s); setSync("متزامن ✓");
   }, function(s){
     o[me][sess][k] = prev; state.totals[me] = prevTot;
