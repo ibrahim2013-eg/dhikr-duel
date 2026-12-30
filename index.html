@@ -666,7 +666,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 20:25";
+var BUILD = "2026-12-30 20:30";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -1954,13 +1954,14 @@ function openPlan(){
   for (var i = 1; i <= 8; i++) {
     var ks = LEVEL_KEYS[i-1];
     var added = ks[ks.length-1];
+    var addedLbl = (i === 1) ? (DH[ks[0]].t + ' + ' + DH[ks[1]].t) : DH[added].t;
     var cur = (i === lv);
     var done = (i < lv);
     html += '<li style="padding:9px 10px;border-radius:12px;margin-bottom:6px;border:1px solid ' + (cur ? '#ffd85e' : '#26505f') +
       ';background:' + (cur ? '#1b2f22' : '#0f2029') + '">' +
       '<div style="font-weight:900;color:' + (cur ? '#ffd85e' : '#cfe3da') + '">الأسبوع ' + arNum(i) +
       (cur ? ' — إحنا هنا' : (done ? ' ✓' : '')) + '</div>' +
-      '<div style="font-size:13px;color:#cfe3da">' + DH[added].t +
+      '<div style="font-size:13px;color:#cfe3da">' + addedLbl +
       (added === 'is' ? ' ١٠٠٠ (٥٠٠ صبح و٥٠٠ مساء)' : ' — ١٠٠ صبح و١٠٠ مساء') + '</div></li>';
   }
   ul.innerHTML = html;
