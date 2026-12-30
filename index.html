@@ -1518,7 +1518,10 @@ function pushRegTxt(){
   try {
     var OS = window.__OS;
     if (!OS || !OS.User || !OS.User.PushSubscription) return " · الجهاز لسه بيتسجّل…";
-    if (OS.User.PushSubscription.optedIn && OS.User.PushSubscription.id) return " · الجهاز متسجّل ✓";
+    if (OS.User.PushSubscription.optedIn && OS.User.PushSubscription.id){
+      var sid = String(OS.User.PushSubscription.id).replace(/-/g, "").slice(0, 6);
+      return " · الجهاز متسجّل ✓ " + (OS.User.externalId || "بلا اسم") + " " + sid;
+    }
     return " · الجهاز مش متسجّل — افتح البرنامج من أيقونته على الشاشة";
   } catch (e) { return ""; }
 }
@@ -1757,8 +1760,15 @@ function osEnsureSub(OS){
   try {
     if (!OS || !OS.User || !OS.User.PushSubscription) return;
     var perm = (OS.Notifications && OS.Notifications.permission) || (window.Notification && Notification.permission);
-    if (perm === "granted" && OS.User.PushSubscription.optedIn === false){
-      OS.User.PushSubscription.optIn();
+    var sub = OS.User.PushSubscription;
+    if (perm === "granted" && sub.optedIn === false){
+      Promise.resolve(sub.optIn()).then(function(){
+        if (me) { try { OS.login(me); } catch (e) {} }
+      }).catch(function(){});
+      return;
+    }
+    if (perm === "granted" && sub.optedIn === true && me && OS.User.externalId !== me){
+      try { OS.login(me); } catch (e) {}
     }
   } catch (e) {}
 }
