@@ -522,20 +522,7 @@ table th,table td{border-color:var(--edge)}
   </div>
 
   <div class="card">
-    <h2>الإعدادات <span id="setWho"></span></h2>
-    <div class="tg">
-      <div><label>بداية المسابقة</label><input id="setStart" type="date"></div>
-      <div><label>بعد الأسبوع العاشر</label>
-        <select id="setAfter">
-          <option value="stay">يفضل ١٠٠٠</option>
-          <option value="restart">نعيد من الأول</option>
-          <option value="continue">نكمّل ويزيد ١٠٠ كل أسبوع</option>
-        </select>
-      </div>
-    </div>
-    <div id="tgtGrid" class="tg"></div>
-    <button class="main" id="setSave" style="background:#1f7a4d;color:#fff;border-radius:14px;padding:13px;font-size:16px;font-weight:900;width:100%">حفظ الإعدادات</button>
-    <div class="err" id="setErr" style="color:#a13b2b;font-size:12.5px;font-weight:800;margin-top:6px;min-height:14px"></div>
+    <h2>حسابي</h2>
     <button id="pickCharBtn" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:14px;background:#122430;border:1px solid #2bd489;color:#7dffc0;font-weight:900;font-size:14px">غيّر مقاتلك ⚔️</button>
     <div class="meout" id="meOut" style="margin-top:8px"></div>
   </div>
@@ -666,7 +653,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 21:10";
+var BUILD = "2026-12-30 21:20";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -896,6 +883,7 @@ function paintAudit(){
 }
 
 function paintSettings(){
+  if (!document.getElementById("setStart")) return;
   document.getElementById("setStart").value = state.start || todayKey();
   document.getElementById("setAfter").value = state.after10 || "stay";
   var g = document.getElementById("tgtGrid");
@@ -1152,7 +1140,8 @@ document.getElementById("sessRow").addEventListener("click", function(e){
   paintSess(); paintCards();
 });
 
-document.getElementById("setSave").addEventListener("click", function(){
+var _setSaveBtn = document.getElementById("setSave");
+if (_setSaveBtn) _setSaveBtn.addEventListener("click", function(){
   var st = document.getElementById("setStart").value;
   var after = document.getElementById("setAfter").value;
   var arr = [];
