@@ -1033,7 +1033,7 @@ function paintCardOne(k){
 function load(){
   if (!email) return Promise.resolve();
   return apiWrite("ping=1").then(function(s){
-    if (!s) { setSync("مفيش نت — بتحاول تاني لوحدك"); return; }
+    if (!s) { setSync("مفيش نت — بتحاول تاني لوحدك"); try { paintAll(); } catch (e) {} return; }
     if (s.ok === false && s.err === "auth") {
       email = ""; me = "";
       localStorage.removeItem("dd_email"); localStorage.removeItem("dd_me");
@@ -1406,6 +1406,9 @@ function initAddHome(){
   document.getElementById("loginOverlay").classList.add("hide");
   document.getElementById("loginOverlay").classList.add("hide");
   load();
+  /* a slow or failed first sync must never leave part of the page blank */
+  setTimeout(function(){ try { paintAll(); } catch (e) {} }, 900);
+  setTimeout(function(){ try { paintAll(); } catch (e) {} }, 2600);
 })();
 </script>
 <script>
