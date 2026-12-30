@@ -378,6 +378,18 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .vs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;flex:none}
 .side.ib .figbox{border-color:rgba(95,240,166,.45)}
 .side.hg .figbox{border-color:rgba(201,166,255,.45)}
+/* ===== idle life: full-body renders breathe + lean + cast a shadow (CSS only) ===== */
+@keyframes idleLean{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
+@keyframes idleLeanSad{0%,100%{transform:rotate(-5.6deg)}50%{transform:rotate(-4.4deg)}}
+@keyframes idleBreathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.012)}}
+@keyframes idleShadow{0%,100%{transform:scaleX(1);opacity:.45}50%{transform:scaleX(.86);opacity:.3}}
+.figbox .fig{z-index:1;animation:idleLean 7s ease-in-out infinite}
+.figbox .fig img{transform-origin:50% 100%;animation:idleBreathe 2.6s ease-in-out infinite}
+.figbox.sad .fig{animation-name:idleLeanSad}
+.figbox::before{content:"";position:absolute;left:14%;right:14%;bottom:2.5%;height:11px;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.75),rgba(0,0,0,0) 72%);filter:blur(1.5px);pointer-events:none;z-index:0;animation:idleShadow 2.6s ease-in-out infinite}
+.side.hg .figbox .fig,.side.hg .figbox .fig img,.side.hg .figbox::before{animation-delay:-1.3s}
+.figbox.win .fig,.figbox.win .fig img,.figbox.win::before{animation:none}
+.figbox.win::before{opacity:.22}
 </style>
 </head>
 <body>
