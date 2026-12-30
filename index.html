@@ -616,8 +616,8 @@ table th,table td{border-color:var(--edge)}
   <div class="pick">
     <h3>خطة اللعب</h3>
     <p>كل أسبوع بيضيف ذكر، ومفيش حاجة بتتشال. كل ذكر ١٠٠ صبح و١٠٠ مساء، ما عدا الاستغفار ٥٠٠ و٥٠٠.</p>
-    <ul id="planList" style="list-style:none;margin:6px 0 0;padding:0;max-height:56vh;overflow-y:auto"></ul>
-    <button class="ghost" id="planClose">رجوع</button>
+    <ul id="planList" style="list-style:none;margin:6px 0 0;padding:0 0 14px;max-height:44vh;overflow-y:auto"></ul>
+    <button class="ghost" id="planClose" style="position:static;margin-top:10px">رجوع</button>
   </div>
 </div>
 
@@ -653,7 +653,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 20:15";
+var BUILD = "2026-12-30 20:20";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -778,8 +778,9 @@ function paintHeader(){
   var wd = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"][d.getDay()];
   var mn = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][d.getMonth()];
   document.getElementById("dateLine").innerHTML = wd + '<br>' + arNum(d.getDate()) + " " + mn;
+  var _ks = activeKeys();
   document.getElementById("wkLine").innerHTML = '<span class="wk" id="planPill">الأسبوع ' + arNum(levelNow()) +
-    ' · ' + arNum(activeKeys().length) + ' أذكار — كل ذكر ' + arNum(targetOf()) + ' صبح و' + arNum(targetOf()) + ' مساء · اضغط للخطة</span>';
+    ' · ' + DH[_ks[_ks.length - 1]].t + ' · الخطة</span>';
   document.getElementById("wkNow").textContent = "الهدف الحالي: " + arNum(targetOf()) + " لكل ذكر في كل جلسة";
 }
 
@@ -1434,7 +1435,7 @@ var _origHeader = paintHeader;
 paintHeader = function(){
   _origHeader();
   var el = document.getElementById("wkLine");
-  if (el) el.innerHTML = '<span class="wk" id="planPill2">الأسبوع ' + arNum(levelNow()) + ' · ' + arNum(activeKeys().length) + ' أذكار — كل ذكر ' + arNum(targetOf()) + ' صبح و' + arNum(targetOf()) + ' مساء · اضغط للخطة</span>';
+  if (el) { var _k2 = activeKeys(); el.innerHTML = '<span class="wk" id="planPill2">الأسبوع ' + arNum(levelNow()) + ' · ' + DH[_k2[_k2.length - 1]].t + ' · الخطة</span>'; }
 };
 
 /* confetti */
