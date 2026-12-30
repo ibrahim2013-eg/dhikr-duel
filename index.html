@@ -363,7 +363,8 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 /* ===== arena v3: two animated fighter panels ===== */
 .vsrow{position:relative;display:flex;gap:8px;align-items:flex-start;height:auto;padding:2px 0 4px}
 .side{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;overflow:visible;padding:0}
-.side .nm{order:1;font-size:13px;font-weight:900;padding:2px 10px;border-radius:999px;background:rgba(4,14,12,.55);margin:0 0 2px}
+.side .nm{order:1;font-size:13px;font-weight:900;padding:2px 10px;border-radius:999px;background:rgba(4,14,12,.55);margin:0 0 2px;display:flex;align-items:center;gap:4px;justify-content:center}
+.chbtn{font-size:12px;line-height:1;padding:4px 6px;border-radius:999px;background:rgba(255,216,94,.18);border:1px solid rgba(255,216,94,.55);color:#ffd85e;flex:none}
 .side .big{order:2;margin:0;font-size:clamp(24px,7vw,34px);line-height:1;text-shadow:0 0 14px currentColor}
 .side .of{order:3;font-size:10.5px;opacity:.8;margin:1px 0 3px}
 .side .mini{order:4;width:92%;height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 0 6px}
@@ -373,8 +374,13 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .figbox.win .fig img{object-fit:cover;object-position:center top}
 .figbox.win{border-color:rgba(255,216,94,.85);box-shadow:0 0 22px rgba(255,216,94,.35)}
 .figNm{display:none}
-.figbox.sad .fig img{filter:grayscale(1) brightness(.55)}
-.figbox.sad::after{content:"💧";position:absolute;top:6px;right:8px;font-size:18px;z-index:3}
+.figbox.sad .fig img{filter:grayscale(1) brightness(.45) contrast(.9)}
+.figbox.sad::after{content:"💧";position:absolute;top:6px;right:8px;font-size:20px;z-index:3}
+.figbox.sad{background:#070c0f;border-color:rgba(120,140,150,.35);box-shadow:none}
+.figbox.sad .fig{opacity:.8}
+.figbox.win::after{content:"👑";position:absolute;top:6px;right:8px;font-size:20px;z-index:3}
+.figbox.draw{border-color:rgba(110,200,255,.75);box-shadow:0 0 18px rgba(110,200,255,.3)}
+.figbox.draw::after{content:"🤝";position:absolute;top:6px;right:8px;font-size:20px;z-index:3}
 .vs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;flex:none}
 .side.ib .figbox{border-color:rgba(95,240,166,.45)}
 .side.hg .figbox{border-color:rgba(201,166,255,.45)}
@@ -411,7 +417,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
   <div class="arena">
     <div class="vsrow">
       <div class="side ib">
-        <div class="nm" id="nmIb">إبراهيم</div>
+        <div class="nm" id="nmIb">إبراهيم <button class="chbtn" data-who="me" title="غيّر شخصية إبراهيم">🎭</button></div>
         <div class="figbox" id="figIb"></div>
         <div class="big" id="bigIb">٠</div>
         <div class="of" id="ofIb">من ٠</div>
@@ -419,7 +425,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
       </div>
       <div class="vs"><b>VS</b></div>
       <div class="side hg">
-        <div class="nm" id="nmHg">د. هاجر</div>
+        <div class="nm" id="nmHg">د. هاجر <button class="chbtn" data-who="other" title="غيّر شخصية د. هاجر">🎭</button></div>
         <div class="figbox" id="figHg"></div>
         <div class="big" id="bigHg">٠</div>
         <div class="of" id="ofHg">من ٠</div>
@@ -493,8 +499,8 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <div class="overlay hide" id="pickOverlay">
   <div class="pick" style="max-width:460px">
-    <h3>اختار مقاتلك</h3>
-    <p>شخصيتك بتظهر جنب اسمك في التحدّي، واللي متقدّم بتحتفل شخصيته.</p>
+    <h3 id="pickTitle">اختار مقاتلك</h3>
+    <p id="pickHint">شخصيتك بتظهر جنب اسمك في التحدّي، واللي متقدّم بتحتفل شخصيته.</p>
     <div class="pickGrid" id="pickGrid"></div>
     <button class="ghost" id="pickCancel">إلغاء</button>
   </div>
@@ -1483,10 +1489,10 @@ var CHARS = [
   { id:"guile",   nm:"Guile",   c:"#3fae5a" },
   { id:"zangief", nm:"Zangief", c:"#e6b422" },
   { id:"blanka",  nm:"Blanka",  c:"#4fb356" },
-  { id:"rashid",  nm:"Rashid",  c:"#e8c15a" },
+  { id:"deejay",  nm:"Dee Jay",  c:"#2fb6a8" },
   { id:"dhalsim", nm:"Dhalsim", c:"#e07b22" }
 ];
-var IDLE = {ryu:1, ken:1, luke:1, guile:1, zangief:1, blanka:1, dhalsim:1};
+var IDLE = {ryu:1, ken:1, luke:1, guile:1, zangief:1, blanka:1, dhalsim:1, deejay:1};
 function charImg(ch, win){
   if (win) return "anim/" + ch.id + "-win.webp";
   if (IDLE[ch.id]) return "anim2/" + ch.id + ".webp";
@@ -1520,11 +1526,13 @@ paintArena = function(){
     var tgt = targetOf();
     var myWin = (pair[0] === "ibrahim" ? ib >= tgt : hg >= tgt);
     var otherWin = (pair[0] === "ibrahim" ? hg >= tgt : ib >= tgt);
-    host.innerHTML = figHtml(ch, myWin);
-    host.classList.toggle("win", myWin);
+    var isDraw = myWin && otherWin;
+    host.innerHTML = figHtml(ch, myWin && !isDraw);
+    host.classList.toggle("draw", isDraw);
+    host.classList.toggle("win", myWin && !isDraw);
     var ahead = (pair[0] === "ibrahim" ? ib > hg : hg > ib);
     host.classList.toggle("lead", ahead);
-    host.classList.toggle("sad", otherWin && !myWin);
+    host.classList.toggle("sad", otherWin && !myWin && !isDraw);
   });
   var ar = document.querySelector(".arena");
   var ibc = charOf("ibrahim"), hgc = charOf("hagar");
@@ -1535,11 +1543,18 @@ paintArena = function(){
 };
 
 /* picker */
-function openPicker(){
+var pickWho = "me";
+function otherKey(){ return me === "ibrahim" ? "hagar" : "ibrahim"; }
+function openPicker(who){
+  pickWho = (who === "other") ? "other" : "me";
   var host = document.getElementById("pickGrid");
+  var t = document.getElementById("pickTitle"), h = document.getElementById("pickHint");
+  if (t) t.textContent = pickWho === "me" ? "اختار مقاتلك" : "اختار مقاتل د. هاجر";
+  if (h) h.textContent = pickWho === "me" ? "شخصيتك بتظهر جنب اسمك في التحدّي." : "الشخصية اللي هتقف جنب اسم د. هاجر في التحدّي.";
+  var who = pickWho === "me" ? me : otherKey();
   var html = "";
   CHARS.forEach(function(c){
-    var sel = (state.chars && state.chars[me] === c.id) ? " on" : "";
+    var sel = (state.chars && state.chars[who] === c.id) ? " on" : "";
     html += '<button class="pickCard' + sel + '" data-char="' + c.id + '" style="border-color:' + c.c + '55">' +
       '<img class="pcImg" src="' + charImg(c) + '" alt="' + c.nm + '" loading="lazy">' +
       '<span class="pcNm" style="color:' + c.c + '">' + c.nm + '</span></button>';
@@ -1558,10 +1573,12 @@ document.addEventListener("click", function(e){
     var id = b.getAttribute("data-char");
     var ch = charById(id);
     if (!ch) return;
-    if (me) { state.chars = state.chars || {}; state.chars[me] = id; }
+    var who = pickWho === "me" ? me : otherKey();
+    if (who) { state.chars = state.chars || {}; state.chars[who] = id; }
     paintArena();
     sTap(6);
-    apiWrite("setchar=1&char=" + id).then(function(s){
+    var q = (pickWho === "me") ? ("setchar=1&char=" + id) : ("setchar=1&who=" + otherKey() + "&char=" + id);
+    apiWrite(q).then(function(s){
       if (s && s.ok) { applyState(s); setSync("اتحفظ اختيارك ✓"); }
       else setSync("مفيش نت — هنحاول تاني");
     });
@@ -1569,8 +1586,10 @@ document.addEventListener("click", function(e){
     try { history.back(); } catch (err) {}
     return;
   }
-  var op = e.target.closest("#pickCharBtn");
-  if (op) { openPicker(); return; }
+  var op = e.target.closest("[data-who]");
+  if (op) { openPicker(op.getAttribute("data-who")); return; }
+  var op2 = e.target.closest("#pickCharBtn");
+  if (op2) { openPicker("me"); return; }
 });
 
 /* celebration: the winner's fighter dances */
