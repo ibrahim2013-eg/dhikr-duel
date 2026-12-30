@@ -83,6 +83,10 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .dtxt.long{max-height:104px;overflow:hidden;position:relative}
 .dtxt.long:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,rgba(251,247,232,0),#fbf7e8)}
 .more{display:block;width:100%;text-align:center;font-size:12.5px;font-weight:800;color:var(--ib2);margin:-4px 0 8px;text-decoration:underline}
+.auditBtn{width:100%;display:flex;flex-direction:column;gap:3px;align-items:flex-start;background:#fffdf7;border:2px solid #d9d3c2;border-radius:16px;padding:13px 14px;font-family:inherit;text-align:right;color:#0c4d32}
+.auditBtn b{font-size:16px;font-weight:900}
+.auditBtn span{font-size:12.5px;color:#7d8a80}
+.auditBtn:active{transform:scale(.99)}
 .addrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:7px}
 .addrow.minus button{background:#fff;border:2px solid #e7c9c3;color:#a13b2b}
 .addrow button{background:var(--ib);color:#fff;border-radius:14px;padding:13px 2px;font-size:18px;font-weight:900;line-height:1}
@@ -462,8 +466,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
   </div>
 
   <div class="card">
-    <h2>سجل التعديلات <span>آخر التغييرات اليدوية</span></h2>
-    <ul class="audit" id="auditList"></ul>
+    <button class="auditBtn" id="auditOpen"><b>سجل التعديلات</b><span>اضغط تشوف آخر التغييرات اليدوية</span></button>
   </div>
 
   <div class="card" id="notesCard">
@@ -532,6 +535,15 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
       <div id="celeDua"></div>
     </div>
     <button class="main" id="celeClose">آمين 🤲</button>
+  </div>
+</div>
+
+<div class="overlay hide" id="auditOverlay">
+  <div class="pick">
+    <h3>سجل التعديلات</h3>
+    <p>آخر التغييرات اليدوية على العدّادات</p>
+    <ul class="audit" id="auditList" style="max-height:60vh;overflow-y:auto"></ul>
+    <button class="ghost" id="auditClose">رجوع</button>
   </div>
 </div>
 
@@ -1630,6 +1642,15 @@ function openPicker(who){
   document.getElementById("pickOverlay").classList.remove("hide");
   try { history.pushState({ panel: "pick" }, ""); } catch (e) {}
 }
+function openAudit(){
+  document.getElementById("auditOverlay").classList.remove("hide");
+  try { history.pushState({ panel: "audit" }, ""); } catch (e) {}
+}
+function closeAudit(){ document.getElementById("auditOverlay").classList.add("hide"); }
+document.getElementById("auditOpen").addEventListener("click", openAudit);
+document.getElementById("auditClose").addEventListener("click", function(){ closeAudit(); try { history.back(); } catch (e) {} });
+window.addEventListener("popstate", function(){ closeAudit(); });
+
 function closePicker(){
   document.getElementById("pickOverlay").classList.add("hide");
 }
