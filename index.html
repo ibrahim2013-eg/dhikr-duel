@@ -360,28 +360,22 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
 }
-/* ===== arena v2: big centered fighters ===== */
-.vsrow{position:relative;height:58vh;min-height:340px;max-height:620px;display:block;gap:0}
-.side{position:absolute;top:0;bottom:0;width:50%;display:block;padding:0;overflow:visible}
-.side.ib{right:0}
-.side.hg{left:0}
-.side .nm{position:absolute;top:2px;z-index:8;font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(4,14,12,.62);margin:0}
-.side.ib .nm{right:4px}
-.side.hg .nm{left:4px}
-.figbox{position:absolute;inset:0;z-index:1;display:block;margin:0}
-.fig{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;width:auto;height:auto;background:none;border:0;max-height:none;min-height:0;overflow:visible}
-.fig img{width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 12px 20px rgba(0,0,0,.55))}
-.figbox::before{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(180deg,rgba(3,12,10,.9),rgba(3,12,10,0));z-index:2;pointer-events:none}
-.figNm{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);z-index:8;font-size:11px;padding:1px 9px;border-radius:999px;background:rgba(0,0,0,.5);max-width:92%}
-.side .big{position:absolute;top:26px;left:0;right:0;z-index:8;margin:0;font-size:clamp(26px,7.6vw,38px);line-height:1}
-.side .of{position:absolute;top:64px;left:0;right:0;z-index:8;font-size:11px}
-.side .mini{position:absolute;top:84px;left:16px;right:16px;z-index:8;height:5px;margin:0}
-.vs{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);z-index:9;flex:none}
-.arena.one .side.haschar .fig{width:200%;right:0;left:auto}
-.arena.one .side.hg.haschar .fig{width:200%;left:0;right:auto}
-.arena.one .side.haschar .big,.arena.one .side.haschar .of,.arena.one .side.haschar .mini{left:auto;right:6%;width:38%}
-.arena.one .side.hg.haschar .big,.arena.one .side.hg.haschar .of,.arena.one .side.hg.haschar .mini{left:6%;right:auto}
-.arena.one .side:not(.haschar) .fig{opacity:.35}
+/* ===== arena v3: two animated fighter panels ===== */
+.vsrow{position:relative;display:flex;gap:8px;align-items:flex-start;height:auto;padding:2px 0 4px}
+.side{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;overflow:visible;padding:0}
+.side .nm{order:1;font-size:13px;font-weight:900;padding:2px 10px;border-radius:999px;background:rgba(4,14,12,.55);margin:0 0 2px}
+.side .big{order:2;margin:0;font-size:clamp(24px,7vw,34px);line-height:1;text-shadow:0 0 14px currentColor}
+.side .of{order:3;font-size:10.5px;opacity:.8;margin:1px 0 3px}
+.side .mini{order:4;width:92%;height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 0 6px}
+.figbox{order:5;width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;position:relative;border:2px solid rgba(255,216,94,.3);background:#08131a;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.figbox .fig{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.figNm{display:none}
+.figbox.sad .fig img{filter:grayscale(1) brightness(.55)}
+.figbox.sad::after{content:"💧";position:absolute;top:6px;right:8px;font-size:18px;z-index:3}
+.vs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;flex:none}
+.side.ib .figbox{border-color:rgba(95,240,166,.45)}
+.side.hg .figbox{border-color:rgba(201,166,255,.45)}
 </style>
 </head>
 <body>
@@ -1476,7 +1470,7 @@ var CHARS = [
   { id:"cammy",   nm:"Cammy",   c:"#2f6fd0" },
   { id:"dhalsim", nm:"Dhalsim", c:"#e07b22" }
 ];
-function charImg(ch){ return ch.id + ".webp"; }
+function charImg(ch, win){ return "anim/" + ch.id + (win ? "-win.webp" : "-intro.webp"); }
 function charOf(p){
   var id = (state.chars && state.chars[p]) || "";
   for (var i = 0; i < CHARS.length; i++) if (CHARS[i].id === id) return CHARS[i];
@@ -1487,10 +1481,9 @@ function charById(id){
   return null;
 }
 
-function figHtml(ch, size){
+function figHtml(ch, win){
   if (!ch) return '<span class="figEmpty">؟</span>';
-  return '<span class="fig"><img src="' + charImg(ch) + '" alt="' + ch.nm + '" loading="lazy"></span>' +
-         '<span class="figNm" style="color:' + ch.c + '">' + ch.nm + '</span>';
+  return '<span class="fig"><img src="' + charImg(ch, win) + '" alt="' + ch.nm + '" loading="lazy" decoding="async"></span>';
 }
 
 /* arena: characters under each name */
@@ -1502,11 +1495,13 @@ paintArena = function(){
     var host = document.getElementById(pair[1]);
     if (!host) return;
     var ch = charOf(pair[0]);
-    host.innerHTML = figHtml(ch, 1);
+    var tgt = targetOf();
+    var myWin = (pair[0] === "ibrahim" ? ib >= tgt : hg >= tgt);
+    var otherWin = (pair[0] === "ibrahim" ? hg >= tgt : ib >= tgt);
+    host.innerHTML = figHtml(ch, myWin);
     var ahead = (pair[0] === "ibrahim" ? ib > hg : hg > ib);
-    var behind = (pair[0] === "ibrahim" ? ib < hg : hg < ib);
     host.classList.toggle("lead", ahead);
-    host.classList.toggle("sad", behind);
+    host.classList.toggle("sad", otherWin && !myWin);
   });
   var ar = document.querySelector(".arena");
   var ibc = charOf("ibrahim"), hgc = charOf("hagar");
