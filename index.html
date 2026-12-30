@@ -580,7 +580,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbwii8LqvQyh6eEXNtsou0z3gq4YtQxF3hTCgTlWScf3en4TEgoXc2nu-LkN9kciBBnV/exec";
-var BUILD = "2026-12-30 17:36";
+var BUILD = "2026-12-30 17:39";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -1531,6 +1531,23 @@ function paintNotifState(){
 }
 
 var __pushDiag = "";
+var __pushRepaired = false;
+async function pushRepair(OS){
+  try {
+    if (__pushRepaired || !OS || !OS.User || !OS.User.PushSubscription) return;
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    if (!navigator.serviceWorker) return;
+    var reg = await navigator.serviceWorker.getRegistration("/dhikr-duel/");
+    if (!reg || !reg.pushManager) return;
+    var ps = await reg.pushManager.getSubscription();
+    if (ps) return;
+    __pushRepaired = true;
+    try { await OS.User.PushSubscription.optOut(); } catch (e) {}
+    await new Promise(function(r){ setTimeout(r, 1200); });
+    try { await OS.User.PushSubscription.optIn(); } catch (e) {}
+    if (me) { try { OS.login(me); } catch (e) {} }
+  } catch (e) {}
+}
 async function pushDiagUpdate(){
   try {
     if (!navigator.serviceWorker) { __pushDiag = "SW:✗"; return; }
@@ -1546,7 +1563,7 @@ async function pushDiagUpdate(){
     __pushDiag = s;
   } catch (e) { __pushDiag = "SW:?"; }
 }
-setInterval(function(){ pushDiagUpdate(); }, 6000);
+setInterval(function(){ pushDiagUpdate(); try { pushRepair(window.__OS); } catch (e) {} }, 6000);
 function pushRegTxt(){
   try {
     var OS = window.__OS;
