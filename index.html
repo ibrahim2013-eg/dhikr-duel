@@ -922,7 +922,7 @@ function setVal(v, k){
   state.totals[me] = Math.max(0, prevTot + (v - prev));
   paintCardOne(k); paintArena(); paintSess();
   setSync("بيتحفظ…");
-  queueWrite("set=" + encodeURIComponent(v) + "&session=" + sess + "&dhikr=" + k, function(s){
+  queueWrite("set=" + encodeURIComponent(v) + "&session=" + sess + "&dhikr=" + k + "&src=setbtn", function(s){
     applyState(s); setSync("متزامن ✓");
   }, function(s){
     o[me][sess][k] = prev; state.totals[me] = prevTot;
@@ -1037,6 +1037,13 @@ document.getElementById("daySave").addEventListener("click", function(){
   });
   var jobs = want.filter(function(w){ return w.v !== cnt(w.p, daySess, w.k, editDay); });
   if (!jobs.length) { document.getElementById("dayErr").textContent = "مفيش تغيير"; return; }
+  var zeros = jobs.filter(function(w){ return w.v === 0 && cnt(w.p, daySess, w.k, editDay) > 0; });
+  if (zeros.length && !this.__okZero){
+    this.__okZero = true;
+    document.getElementById("dayErr").textContent = "في " + zeros.length + " رقم هينزل صفر — دوس حفظ تاني لو ده صح";
+    return;
+  }
+  this.__okZero = false;
   document.getElementById("dayErr").textContent = "بيتحفظ…";
   var i = 0, last = null;
   function next(){
@@ -1048,7 +1055,7 @@ document.getElementById("daySave").addEventListener("click", function(){
       return;
     }
     var j = jobs[i++];
-    apiWrite("set=" + encodeURIComponent(j.v) + "&person=" + j.p + "&session=" + daySess + "&dhikr=" + j.k + "&day=" + editDay).then(function(s){
+    apiWrite("set=" + encodeURIComponent(j.v) + "&person=" + j.p + "&session=" + daySess + "&dhikr=" + j.k + "&day=" + editDay + "&src=dayedit").then(function(s){
       if (s && s.ok) { last = s; next(); return; }
       document.getElementById("dayErr").textContent = (s && s.msg) || "مفيش نت — جرب تاني";
       if (s && s.ok === false && s.err === "auth") askLogin(s.msg || "سجّل إيميلك الأول");
