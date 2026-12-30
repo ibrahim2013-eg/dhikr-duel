@@ -378,7 +378,10 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .figbox.sad::after{content:"💧";position:absolute;top:6px;right:8px;font-size:20px;z-index:3}
 .figbox.sad{background:#070c0f;border-color:rgba(120,140,150,.35);box-shadow:none}
 .figbox.sad .fig{opacity:.8}
-.figbox.win::after{content:"👑";position:absolute;top:6px;right:8px;font-size:20px;z-index:3}
+.figbox.win::after{content:none}
+.figbox.win .fig img{object-fit:contain;object-position:center bottom;animation:winBob .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 14px rgba(255,216,94,.85)) saturate(1.08) brightness(1.05)}
+@keyframes winBob{from{transform:translateY(0) rotate(-1.6deg)}to{transform:translateY(-9px) rotate(1.6deg)}}
+.crown{position:absolute;left:50%;top:8%;transform:translate(-50%,-95%);font-size:23px;line-height:1;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85))}
 .figbox.draw{border-color:rgba(110,200,255,.75);box-shadow:0 0 18px rgba(110,200,255,.3)}
 .figbox.draw::after{content:"🤝";position:absolute;top:6px;right:8px;font-size:20px;z-index:3}
 .vs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;flex:none}
@@ -394,7 +397,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .figbox.sad .fig{animation-name:idleLeanSad}
 .figbox::before{content:"";position:absolute;left:14%;right:14%;bottom:2.5%;height:11px;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.75),rgba(0,0,0,0) 72%);filter:blur(1.5px);pointer-events:none;z-index:0;animation:idleShadow 2.6s ease-in-out infinite}
 .side.hg .figbox .fig,.side.hg .figbox .fig img,.side.hg .figbox::before{animation-delay:-1.3s}
-.figbox.win .fig,.figbox.win .fig img,.figbox.win::before{animation:none}
+.figbox.win .fig,.figbox.win::before{animation:none}
 .figbox .fig.anim,.figbox .fig.anim img{animation:none}
 .fig.anim img{object-fit:contain;object-position:center bottom}
 .figbox.win::before{opacity:.22}
@@ -1494,8 +1497,8 @@ var CHARS = [
 ];
 var IDLE = {ryu:1, ken:1, luke:1, guile:1, zangief:1, blanka:1, dhalsim:1, deejay:1};
 function charImg(ch, win){
-  if (win) return "anim/" + ch.id + "-win.webp";
   if (IDLE[ch.id]) return "anim2/" + ch.id + ".webp";
+  if (win) return "anim/" + ch.id + "-win.webp";
   return ch.id + ".webp";
 }
 function charOf(p){
@@ -1508,10 +1511,30 @@ function charById(id){
   return null;
 }
 
+var HEAD = {ryu:[0.537,0.119],ken:[0.329,0.086],luke:[0.535,0.022],guile:[0.712,0.125],
+            zangief:[0.627,0.028],blanka:[0.599,0.075],dhalsim:[0.364,0.131],deejay:[0.406,0.022]};
+function placeCrowns(){
+  var hosts = document.querySelectorAll(".figbox.win");
+  for (var i = 0; i < hosts.length; i++){
+    var h = hosts[i], img = h.querySelector("img"), cr = h.querySelector(".crown");
+    if (!img || !cr || !img.naturalWidth) continue;
+    var hr = h.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    var s = Math.min(ir.width / img.naturalWidth, ir.height / img.naturalHeight);
+    var dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+    var hd = HEAD[cr.getAttribute("data-id")] || [0.5, 0.05];
+    var x = (ir.left - hr.left) + (ir.width - dw) / 2 + dw * hd[0];
+    var y = (ir.top - hr.top) + (ir.height - dh) + dh * hd[1] - 2;
+    cr.style.left = x + "px"; cr.style.top = y + "px";
+  }
+}
+window.addEventListener("resize", placeCrowns);
+window.addEventListener("orientationchange", placeCrowns);
+
 function figHtml(ch, win){
   if (!ch) return '<span class="figEmpty">؟</span>';
   var live = (!win && IDLE[ch.id]) ? " anim" : "";
-  return '<span class="fig' + live + '"><img src="' + charImg(ch, win) + '" alt="' + ch.nm + '" loading="lazy" decoding="async"></span>';
+  var crown = win ? '<b class="crown" data-id="' + ch.id + '">👑</b>' : "";
+  return '<span class="fig' + live + '"><img src="' + charImg(ch, win) + '" alt="' + ch.nm + '" loading="lazy" decoding="async">' + crown + '</span>';
 }
 
 /* arena: characters under each name */
@@ -1540,6 +1563,9 @@ paintArena = function(){
   var sib = document.querySelector(".side.ib"), shg = document.querySelector(".side.hg");
   if (sib) sib.classList.toggle("haschar", !!ibc);
   if (shg) shg.classList.toggle("haschar", !!hgc);
+  var ims = document.querySelectorAll(".figbox.win img");
+  for (var z = 0; z < ims.length; z++){ ims[z].addEventListener("load", placeCrowns); }
+  placeCrowns(); setTimeout(placeCrowns, 250);
 };
 
 /* picker */
