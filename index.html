@@ -421,6 +421,28 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .manrow .undo{background:linear-gradient(180deg,#2a1a19,#1d1210);border:1px solid #5b2f2b;color:#ff9b8a}
 .addrow.minus button{background:linear-gradient(180deg,#2a1a19,#1d1210);border:1px solid #5b2f2b;color:#ff9b8a}
 .manrow input{background:#0d1f26;border:1px solid #2b5c6b;color:#eaf5f0}
+
+/* unified palette: navy ground, lifted panels, gold + green accents, cream text */
+:root{
+  --panel:#122630; --panel2:#0f2029; --edge:#26505f;
+  --cream:#f3e6c8; --cream2:#cfe3da;
+}
+.card,.dcard{background:linear-gradient(180deg,var(--panel),var(--panel2))!important;border:1px solid var(--edge)!important;box-shadow:0 8px 20px rgba(0,0,0,.32)}
+.card h2,.dcard .t{color:var(--gold)}
+.pick{background:linear-gradient(180deg,var(--panel),var(--panel2))!important;border:1px solid var(--edge)!important}
+.pick h3{color:var(--gold)}
+.pick input,.pick select{background:var(--panel2)!important;border:1px solid var(--edge)!important;color:var(--ink)!important}
+.pick button.ghost{background:linear-gradient(180deg,#15333d,#0d2129)!important;border:1px solid var(--edge)!important;color:var(--gold)!important}
+.auditBtn{background:linear-gradient(180deg,#15333d,#0d2129)!important;border:1px solid var(--edge)!important;color:var(--gold)!important}
+.auditBtn b{color:var(--gold)}
+.auditBtn span{color:var(--cream2)}
+.dcard .c{color:var(--cream)}
+.dcard .dtxt{color:var(--cream2)}
+.addrow button{background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d}
+.addrow.minus button{background:linear-gradient(180deg,#2a1a19,#1d1210)!important;border:1px solid #5b2f2b!important;color:#ff9b8a!important}
+.manrow .inc{background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d}
+.manrow .set{background:linear-gradient(180deg,#122a33,#0d1f26)!important;border:1px solid var(--edge)!important;color:#8ee6b4!important}
+.manrow .undo{background:linear-gradient(180deg,#2a1a19,#1d1210)!important;border:1px solid #5b2f2b!important;color:#ff9b8a!important}
 </style>
 </head>
 <body>
@@ -617,7 +639,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 20:00";
+var BUILD = "2026-12-30 20:05";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -890,6 +912,17 @@ function applyState(s){
   state.today = s.today || state.today;
   state.week = s.week || state.week;
   state.weekNo = s.weekNo || state.weekNo;
+  if (s.resetAt && s.resetAt !== (localStorage.getItem("dd_reset") || "")) {
+    try {
+      localStorage.setItem("dd_reset", s.resetAt);
+      localStorage.removeItem("dd_state");
+      for (var _i = localStorage.length - 1; _i >= 0; _i--) {
+        var _k = localStorage.key(_i);
+        if (_k && _k.indexOf("dd_cele_") === 0) localStorage.removeItem(_k);
+      }
+      localStorage.removeItem("dd_lvl");
+    } catch (e) {}
+  }
   state.target = s.target || state.target;
   if (s.targets) state.targets = s.targets;
   state.start = s.start || state.start;
