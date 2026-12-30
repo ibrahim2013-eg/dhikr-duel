@@ -598,7 +598,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 19:40";
+var BUILD = "2026-12-30 19:44";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -661,7 +661,8 @@ var state = {today:"", week:1, weekNo:1, target:100, targets:[100,200,300,400,50
 var sess = (new Date().getHours() < 15) ? "m" : "e";
 var daySess = "m";
 var editDay = "";
-var undoStack = {m:{iz:[],ak:[],tj:[],sl:[]}, e:{iz:[],ak:[],tj:[],sl:[]}};
+var undoStack = {m:{}, e:{}};
+["m","e"].forEach(function(_s){ DKEYS.forEach(function(_k){ undoStack[_s][_k] = []; }); });
 var pending = JSON.parse(localStorage.getItem("dd_pending") || "[]");
 
 function arNum(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
