@@ -666,7 +666,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 20:55";
+var BUILD = "2026-12-30 21:00";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -1684,12 +1684,16 @@ function paintNotifState(){
   if (!b || !s) return;
   if (!notifSupported()){ b.classList.add("hide"); s.textContent = "المتصفح ده مش بيدعم إشعارات الموبايل"; return; }
   var p = Notification.permission;
-  if (p === "granted"){
+  var ready = (p === "granted") && String(window.__pushDiag || "").indexOf("push:\u2713") > -1;
+  if (ready){
     b.classList.add("hide");
-    s.textContent = "إشعارات الموبايل شغالة ✓ — بتوصل والتطبيق مفتوح في الخلفية، ولو قفلته مش هتوصل" + pushRegTxt();
+    s.textContent = "الإشعارات شغالة — هتوصلك حتى لو التطبيق مقفول ✓";
   } else if (p === "denied"){
     b.classList.add("hide");
-    s.textContent = "الإشعارات مقفولة من إعدادات المتصفح — افتحها من إعدادات الموقع";
+    s.textContent = "الإشعارات مقفولة من إعدادات المتصفح. افتحها من إعدادات الموقع، وبعدين افتح التطبيق تاني.";
+  } else if (p === "granted"){
+    b.classList.add("hide");
+    s.textContent = "لسه الجهاز مش متسجّل للإشعارات. اقفل التطبيق وافتحه تاني من الأيقونة، ولو فضل كده امسح الأيقونة وضيفها من جديد.";
   } else {
     b.classList.remove("hide");
     s.textContent = "دوس هنا وشغّل الإشعارات عشان يوصلك تنبيه والتطبيق مقفول";
