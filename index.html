@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="shortcut icon" href="icon-192.png">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
 :root{
   --ink:#16211b; --muted:#6c6a5e; --line:#e6dcc4; --card:#fffdf7; --bg:#f6f2e7;
@@ -321,6 +322,9 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .toast .body>div{font-size:15px;font-weight:900;line-height:1.5}
 .toast .body small{display:block;font-size:12px;color:#ffd85e;font-weight:800;margin-top:4px;line-height:1.6}
 .toast button{color:#9fb3ab;font-size:16px;padding:2px 4px;flex:0 0 auto}
+.pushrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.pushrow button{background:linear-gradient(180deg,#14c878,#0a7d49);color:#04150d;font-weight:900;border-radius:12px;padding:10px 14px;font-size:13.5px;box-shadow:0 4px 12px rgba(20,200,120,.25)}
+.pushrow small{color:#9fb6b0;font-size:12px;font-weight:800}
 .notelist{list-style:none;margin:0;padding:0;font-size:13.5px}
 .notelist li{border-bottom:1px solid #16303a;padding:8px 0;line-height:1.5}
 .notelist li b{font-weight:900;color:#eaf6ef;font-size:14px}
@@ -397,6 +401,10 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
   <div class="card" id="notesCard">
     <h2>الإشعارات <button id="notifToggle">اقفل الإشعارات</button></h2>
+    <div class="pushrow">
+      <button id="pushBtn" class="hide">شغّل إشعارات الموبايل</button>
+      <small id="pushState"></small>
+    </div>
     <ul class="notelist" id="noteList"></ul>
   </div>
 
@@ -1333,6 +1341,100 @@ document.addEventListener("click", function(e){
 })();
 
 paintNotes();
+</script>
+<script>
+/* ===== ONE-SIGNAL WEB PUSH ===== */
+var OS_APP_ID = "PUT-APP-ID-HERE";
+var OS_SW_SCOPE = "/dhikr-duel/";
+
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+function osReady(fn){
+  if (window.OneSignal && window.OneSignal.Notifications) { try { fn(window.OneSignal); } catch (e) {} return; }
+  window.OneSignalDeferred.push(function(OS){ try { fn(OS); } catch (e) {} });
+}
+
+function osLogin(person){
+  if (!person) return;
+  osReady(function(OS){ try { OS.login(person); } catch (e) {} });
+}
+
+function osPushReady(){
+  return OS_APP_ID && OS_APP_ID.indexOf("PUT-") !== 0;
+}
+
+function paintPushState(perm){
+  var b = document.getElementById("pushBtn");
+  var s = document.getElementById("pushState");
+  if (!b || !s) return;
+  if (!osPushReady()) {
+    b.classList.add("hide");
+    s.textContent = "إشعارات الموبايل بتتظبط دلوقتي — جاهزة قريب";
+    return;
+  }
+  if (perm === true || perm === "granted") {
+    b.classList.add("hide");
+    s.textContent = "إشعارات الموبايل شغالة ✓";
+  } else if (perm === "denied") {
+    b.classList.add("hide");
+    s.textContent = "إشعارات الموبايل مقفولة من إعدادات المتصفح";
+  } else {
+    b.classList.remove("hide");
+    s.textContent = "عشان يوصلك إشعار والبرنامج مقفول";
+  }
+}
+
+osReady(function(OS){
+  if (!osPushReady()) { paintPushState(false); return; }
+  OS.init({
+    appId: OS_APP_ID,
+    serviceWorkerPath: "OneSignalSDKWorker.js",
+    serviceWorkerParam: { scope: OS_SW_SCOPE },
+    allowLocalhostAsSecureOrigin: false,
+    notifyButton: { enable: false },
+    promptOptions: { slidedown: { enabled: false } }
+  }).then(function(){
+    if (me) osLogin(me);
+    paintPushState(OS.Notifications.permission);
+    try {
+      OS.Notifications.addEventListener("permissionChange", function(granted){ paintPushState(granted); });
+    } catch (e) {}
+  }).catch(function(){ paintPushState(false); });
+});
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest("#pushBtn");
+  if (!b) return;
+  b.disabled = true;
+  osReady(function(OS){
+    OS.Notifications.requestPermission().then(function(granted){
+      b.disabled = false;
+      paintPushState(granted);
+      if (granted && me) osLogin(me);
+    }).catch(function(){ b.disabled = false; });
+  });
+});
+
+/* tie the device to the person on every login */
+var _osLoginWith = loginWith;
+loginWith = function(v){
+  return _osLoginWith(v).then(function(s){
+    if (s && s.ok && s.person) osLogin(s.person);
+    return s;
+  });
+};
+if (me) osLogin(me);
+
+/* send the fully formatted date (Gregorian + Hijri) with every write,
+   so the server can put it in the phone notification */
+var _apiWriteOS = apiWrite;
+apiWrite = function(q){
+  var d = "";
+  try { d = "&dstr=" + encodeURIComponent(fullDate(stampNow())); } catch (e) {}
+  return _apiWriteOS(q + d);
+};
+
+paintPushState(false);
 </script>
 </body>
 </html>
