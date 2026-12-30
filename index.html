@@ -410,6 +410,17 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .figbox .fig.anim,.figbox .fig.anim img{animation:none}
 .fig.anim img{object-fit:contain;object-position:center bottom}
 .figbox.win::before{opacity:.22}
+
+/* soft button surfaces: no glaring white blocks */
+.auditBtn{background:linear-gradient(180deg,#15333d,#0d2129);border:1px solid #2f6474;color:#ffd85e;box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.auditBtn b{color:#ffd85e}
+.auditBtn span{color:#9fb8b0}
+.auditBtn:active{transform:scale(.99);background:linear-gradient(180deg,#112a33,#0a1a21)}
+.pick button.ghost{background:linear-gradient(180deg,#15333d,#0d2129);border:1px solid #2f6474;color:#ffd85e}
+.manrow .set{background:linear-gradient(180deg,#122a33,#0d1f26);border:1px solid #2b5c6b;color:#8ee6b4}
+.manrow .undo{background:linear-gradient(180deg,#2a1a19,#1d1210);border:1px solid #5b2f2b;color:#ff9b8a}
+.addrow.minus button{background:linear-gradient(180deg,#2a1a19,#1d1210);border:1px solid #5b2f2b;color:#ff9b8a}
+.manrow input{background:#0d1f26;border:1px solid #2b5c6b;color:#eaf5f0}
 </style>
 </head>
 <body>
@@ -606,7 +617,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 19:50";
+var BUILD = "2026-12-30 20:00";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -1363,7 +1374,7 @@ var _origHeader = paintHeader;
 paintHeader = function(){
   _origHeader();
   var el = document.getElementById("wkLine");
-  if (el) el.innerHTML = '<span class="wk">المستوى ' + arNum(state.week) + ' · الهدف ' + arNum(targetOf()) + ' لكل ذكر في كل جلسة</span>';
+  if (el) el.innerHTML = '<span class="wk">المستوى ' + arNum(levelNow()) + ' — ' + arNum(activeKeys().length) + ' أذكار، كل ذكر ' + arNum(targetOf()) + ' في كل جلسة</span>';
 };
 
 /* confetti */
