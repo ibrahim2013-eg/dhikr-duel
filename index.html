@@ -382,7 +382,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .figNm{display:none}
 .figbox.sad .fig img{filter:grayscale(1) brightness(.45) contrast(.9)}
 .figbox.sad.loseclip .fig img{filter:none;transform:none;object-fit:contain;object-position:center bottom}
-.figbox.sad.loseclip .fig{animation:none}
+.figbox.sad.loseclip .fig{animation:none;opacity:1}
 .figbox.sad.loseclip .figbox.sad::before{opacity:.25}
 .figbox.sad::after{content:"💧";position:absolute;top:6px;right:8px;font-size:20px;z-index:3}
 .figbox.sad{background:#070c0f;border-color:rgba(120,140,150,.35);box-shadow:none}
@@ -995,6 +995,7 @@ function openDayEditor(d){
   document.getElementById("daySess").querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-s") === daySess); });
   fillDayInputs();
   document.getElementById("dayErr").textContent = "";
+  lockPanelScroll();
   document.getElementById("dayOverlay").classList.remove("hide");
   try { history.pushState({panel:"day"}, ""); } catch(e) {}
 }
@@ -1083,6 +1084,7 @@ function showCelebration(){
   document.getElementById("celeSub").textContent = "الصبح والمساء — الأربع أذكار، كل ذكر " + arNum(targetOf()) + " مرة في كل جلسة";
   document.getElementById("celeNums").innerHTML = 'إبراهيم <span class="num">' + arNum(ib) + '</span> · د. هاجر <span class="num">' + arNum(hg) + '</span>';
   document.getElementById("celeDua").textContent = DUA;
+  lockPanelScroll();
   document.getElementById("celeOverlay").classList.remove("hide");
   try { history.pushState({panel:"cele"}, ""); } catch(e) {}
 }
@@ -1133,10 +1135,24 @@ window.addEventListener("online", function(){ setSync("رجع النت — بز�
 setInterval(function(){ if (email) load(); }, 30000);
 
 function closePanels(){
-  ["dayOverlay","celeOverlay"].forEach(function(id){
+  ["dayOverlay","celeOverlay","pickOverlay","auditOverlay"].forEach(function(id){
     var el = document.getElementById(id);
     if (el) el.classList.add("hide");
   });
+  unlockPanelScroll();
+}
+var _panelScroll = 0, _panelLocked = false;
+function lockPanelScroll(){
+  if (_panelLocked) return;
+  _panelLocked = true;
+  _panelScroll = window.scrollY || window.pageYOffset || 0;
+  try { document.body.style.overflow = "hidden"; } catch(e) {}
+}
+function unlockPanelScroll(){
+  if (!_panelLocked) return;
+  _panelLocked = false;
+  try { document.body.style.overflow = ""; } catch(e) {}
+  try { window.scrollTo(0, _panelScroll); } catch(e) {}
 }
 function keepAppOpen(){ try { history.pushState({app:1}, ""); } catch(e) {} }
 window.addEventListener("popstate", function(){ closePanels(); keepAppOpen(); });
@@ -1646,20 +1662,23 @@ function openPicker(who){
       '<span class="pcNm" style="color:' + c.c + '">' + c.nm + '</span></button>';
   });
   host.innerHTML = html;
+  lockPanelScroll();
   document.getElementById("pickOverlay").classList.remove("hide");
   try { history.pushState({ panel: "pick" }, ""); } catch (e) {}
 }
 function openAudit(){
+  lockPanelScroll();
   document.getElementById("auditOverlay").classList.remove("hide");
   try { history.pushState({ panel: "audit" }, ""); } catch (e) {}
 }
-function closeAudit(){ document.getElementById("auditOverlay").classList.add("hide"); }
+function closeAudit(){ closePanels(); }
 document.getElementById("auditOpen").addEventListener("click", openAudit);
 document.getElementById("auditClose").addEventListener("click", function(){ closeAudit(); try { history.back(); } catch (e) {} });
-window.addEventListener("popstate", function(){ closeAudit(); });
+var _pickCancelBtn = document.getElementById("pickCancel");
+if (_pickCancelBtn) _pickCancelBtn.addEventListener("click", function(){ closePicker(); try { history.back(); } catch (e) {} });
 
 function closePicker(){
-  document.getElementById("pickOverlay").classList.add("hide");
+  closePanels();
 }
 
 document.addEventListener("click", function(e){
