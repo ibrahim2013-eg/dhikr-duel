@@ -448,6 +448,10 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .card label{color:var(--cream2)}
 .wtab th,.wtab td{color:var(--cream2);border-color:var(--edge)}
 table th,table td{border-color:var(--edge)}
+.miniwrap{display:flex;align-items:center;gap:8px}
+.miniwrap .mini{flex:1 1 auto}
+.pct{font-size:12.5px;font-weight:900;color:#cfe3da;min-width:38px;text-align:center}
+#pickCharBtn{display:block;width:100%;margin-top:6px;padding:15px;border-radius:16px;background:linear-gradient(180deg,#15333d,#0d2129);border:1px solid #2bd489;color:#7dffc0;font-weight:900;font-size:15.5px}
 </style>
 </head>
 <body>
@@ -467,31 +471,24 @@ table th,table td{border-color:var(--edge)}
   <div class="arena">
     <div class="vsrow">
       <div class="side ib">
-        <div class="nm" id="nmIb">إبراهيم <span class="wins" id="wIb">🏆 ٠</span> <button class="chbtn" data-who="me" title="غيّر شخصية إبراهيم">🎭</button></div>
+        <div class="nm" id="nmIb">د. إبراهيم <span class="wins" id="wIb">🏆 ٠</span></div>
         <div class="figbox" id="figIb"></div>
         <div class="big" id="bigIb">٠</div>
         <div class="of" id="ofIb">من ٠</div>
-        <div class="mini"><i id="miniIb"></i></div>
+        <div class="miniwrap"><div class="mini"><i id="miniIb"></i></div><span class="pct" id="pctIb">٠٪</span></div>
       </div>
       <div class="vs"><b>VS</b></div>
       <div class="side hg">
-        <div class="nm" id="nmHg">د. هاجر <span class="wins" id="wHg">🏆 ٠</span> <button class="chbtn" data-who="other" title="غيّر شخصية د. هاجر">🎭</button></div>
+        <div class="nm" id="nmHg">د. هاجر <span class="wins" id="wHg">🏆 ٠</span></div>
         <div class="figbox" id="figHg"></div>
         <div class="big" id="bigHg">٠</div>
         <div class="of" id="ofHg">من ٠</div>
-        <div class="mini"><i id="miniHg"></i></div>
+        <div class="miniwrap"><div class="mini"><i id="miniHg"></i></div><span class="pct" id="pctHg">٠٪</span></div>
       </div>
     </div>
     <div class="tug"><i class="tib" id="tugIb" style="width:50%"></i><i class="thg" id="tugHg" style="width:50%"></i><div class="mid"></div></div>
     <div class="ahead" id="ahead">…</div>
   </div>
-
-  <div class="sess" id="sessRow">
-    <button data-s="m" class="on">الصبح <small id="sessM">—</small></button>
-    <button data-s="e">المساء <small id="sessE">—</small></button>
-  </div>
-
-  <div id="cards"></div>
 
   <div class="card">
     <h2>حسابي</h2>
@@ -527,6 +524,13 @@ table th,table td{border-color:var(--edge)}
     </div>
     <ul class="notelist" id="noteList"></ul>
   </div>
+
+  <div class="sess" id="sessRow">
+    <button data-s="m" class="on">الصبح <small id="sessM">—</small></button>
+    <button data-s="e">المساء <small id="sessE">—</small></button>
+  </div>
+
+  <div id="cards"></div>
 
   <div class="foot">
     «فَاذْكُرُونِي أَذْكُرْكُمْ» — الهدف بيتوزّع على جلسة الصبح وجلسة المساء، ولكل ذكر هدفه.
@@ -654,7 +658,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 21:30";
+var BUILD = "2026-12-30 21:50";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -669,7 +673,7 @@ function checkBuild(){
   }).catch(function(){});
 }
 var SHEET_URL = "https://docs.google.com/spreadsheets/d/1tCq2oh-6bY_DIovzy2keS41zkhpJlO56egnrCgeY9Es/edit";
-var PEOPLE = {ibrahim:{nm:"إبراهيم", cls:"ib"}, hagar:{nm:"د. هاجر", cls:"hg"}};
+var PEOPLE = {ibrahim:{nm:"د. إبراهيم", cls:"ib"}, hagar:{nm:"د. هاجر", cls:"hg"}};
 var DH = {
   iz:{t:"الاستعاذة", txt:"أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ"},
   ak:{t:"آية الكرسي", txt:"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ"},
@@ -777,7 +781,9 @@ function paintHeader(){
   var d = new Date();
   var wd = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"][d.getDay()];
   var mn = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][d.getMonth()];
-  document.getElementById("dateLine").innerHTML = wd + '<br>' + arNum(d.getDate()) + " " + mn;
+  var _hj = hijriOf(d);
+  var _hjTxt = _hj ? (arDigits(_hj.d) + " " + _hj.m + " " + arDigits(_hj.y) + "هـ") : "";
+  document.getElementById("dateLine").innerHTML = wd + '<br>' + arNum(d.getDate()) + " " + mn + " " + arNum(d.getFullYear()) + (_hjTxt ? '<br>' + _hjTxt : "");
   var _ks = activeKeys();
   var _lbl = (levelNow() === 1) ? (DH[_ks[0]].t + " + " + DH[_ks[1]].t) : DH[_ks[_ks.length - 1]].t;
   document.getElementById("wkLine").innerHTML = '<span class="wk" id="planPill">الأسبوع ' + arNum(levelNow()) +
@@ -795,15 +801,22 @@ function paintArena(){
   var _ofHtml = 'من <span class="num">' + arNum(goal) + '</span><small style="display:block;font-size:11.5px;line-height:1.55;margin-top:3px;color:#9fb8b0;font-weight:800">' + _sub + '</small>';
   document.getElementById("ofIb").innerHTML = _ofHtml;
   document.getElementById("ofHg").innerHTML = _ofHtml;
-  document.getElementById("miniIb").style.width = pctOf("ibrahim") + "%";
-  document.getElementById("miniHg").style.width = pctOf("hagar") + "%";
+  var _pIb = pctOf("ibrahim"), _pHg = pctOf("hagar");
+  function _hp(p){ return "hsl(" + Math.round(p * 1.2) + ",78%,45%)"; }
+  document.getElementById("miniIb").style.width = _pIb + "%";
+  document.getElementById("miniHg").style.width = _pHg + "%";
+  document.getElementById("miniIb").style.background = _hp(_pIb);
+  document.getElementById("miniHg").style.background = _hp(_pHg);
+  var _eIb = document.getElementById("pctIb"), _eHg = document.getElementById("pctHg");
+  if (_eIb) _eIb.textContent = arNum(_pIb) + "٪";
+  if (_eHg) _eHg.textContent = arNum(_pHg) + "٪";
   var sum = ib + hg;
   var share = sum > 0 ? (ib / sum) : 0.5;
   document.getElementById("tugIb").style.width = Math.round(share*100) + "%";
   document.getElementById("tugHg").style.width = Math.round((1-share)*100) + "%";
   var a = document.getElementById("ahead");
   if (ib === hg) a.innerHTML = 'متعادلين — <span class="n">' + arNum(ib) + '</span> لكل واحد';
-  else if (ib > hg) a.innerHTML = 'إبراهيم متقدّم بـ <span class="n">' + arNum(ib-hg) + '</span> ذكر';
+  else if (ib > hg) a.innerHTML = 'د. إبراهيم متقدّم بـ <span class="n">' + arNum(ib-hg) + '</span> ذكر';
   else a.innerHTML = 'د. هاجر متقدّمة بـ <span class="n">' + arNum(hg-ib) + '</span> ذكر';
 }
 
@@ -1258,7 +1271,7 @@ function maybeCelebrate(){
 
 function showCelebration(){
   var ib = dayTotal("ibrahim"), hg = dayTotal("hagar");
-  var who = me === "ibrahim" ? "إبراهيم" : "د. هاجر";
+  var who = PEOPLE[me] ? PEOPLE[me].nm : me;
   document.getElementById("celeTitle").textContent = who + " كمّل هدف النهاردة 🎉";
   document.getElementById("celeSub").textContent = "الصبح والمساء — " + arNum(activeKeys().length) + " أذكار، كل ذكر " + arNum(targetOf()) + " مرة في كل جلسة";
   document.getElementById("celeNums").innerHTML = 'إبراهيم <span class="num">' + arNum(ib) + '</span> · د. هاجر <span class="num">' + arNum(hg) + '</span>';
