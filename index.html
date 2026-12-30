@@ -658,7 +658,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 21:50";
+var BUILD = "2026-12-30 22:00";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -802,7 +802,7 @@ function paintArena(){
   document.getElementById("ofIb").innerHTML = _ofHtml;
   document.getElementById("ofHg").innerHTML = _ofHtml;
   var _pIb = pctOf("ibrahim"), _pHg = pctOf("hagar");
-  function _hp(p){ return "hsl(" + Math.round(p * 1.2) + ",78%,45%)"; }
+  function _hp(p){ var h = (p < 50) ? (p * 0.5) : (25 + (p - 50) * 1.9); return "hsl(" + Math.round(h) + ",80%,45%)"; }
   document.getElementById("miniIb").style.width = _pIb + "%";
   document.getElementById("miniHg").style.width = _pHg + "%";
   document.getElementById("miniIb").style.background = _hp(_pIb);
@@ -1892,10 +1892,12 @@ paintArena = function(){
     var ahead = (pair[0] === "ibrahim" ? ib > hg : hg > ib);
     var behind = (pair[0] === "ibrahim" ? hg > ib : ib > hg);
     var isDraw = (ib === hg);
-    var st = isDraw ? "" : (ahead ? "win" : "lose");
+    var isNeutral = (ib === 0 && hg === 0);
+    var st = (isDraw || isNeutral) ? "" : (ahead ? "win" : "lose");
     host.innerHTML = figHtml(ch, st);
     host.classList.toggle("loseclip", st === "lose" && !!LOSE[ch.id]);
-    host.classList.toggle("draw", isDraw);
+    host.classList.toggle("draw", isDraw && !isNeutral);
+    host.classList.toggle("neutral", isNeutral);
     host.classList.toggle("win", ahead && !isDraw);
     host.classList.toggle("lead", ahead && !isDraw);
     host.classList.toggle("sad", behind && !isDraw);
