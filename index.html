@@ -330,6 +330,21 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .notelist li small{display:block;color:#ffd85e;font-weight:800;font-size:11.5px;margin-top:3px}
 .notelist li.empty{color:#7f9a94;font-size:13px}
 @keyframes toastIn{0%{opacity:0;transform:translateY(-14px) scale(.97)}100%{opacity:1;transform:none}}
+.figbox{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 2px}
+.fig{width:38px;height:38px;border-radius:50%;border:2px solid #ffd85e;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.figEm{font-size:20px}
+.figNm{font-size:10.5px;font-weight:900;margin-top:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.figEmpty{font-size:18px;opacity:.5}
+.figbox.lead .fig{animation:leadBounce 1.6s ease-in-out infinite;box-shadow:0 0 16px rgba(255,216,94,.55)}
+@keyframes leadBounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-3deg)}}
+.pickGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.pickCard{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border-radius:16px;border:2px solid #1e3b46;background:#0b1a21;min-width:0}
+.pickCard.on{border-color:#2bd489;box-shadow:0 0 0 2px rgba(43,212,137,.25), 0 0 18px rgba(43,212,137,.25)}
+.pcEm{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px}
+.pcNm{font-size:12.5px;font-weight:900;text-align:center;line-height:1.3}
+.danceFig{display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;border:3px solid #ffd85e;font-size:44px;margin:0 auto 6px;animation:dance 1.1s ease-in-out infinite}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(-6deg) scale(1)}25%{transform:translateY(-8px) rotate(6deg) scale(1.06)}50%{transform:translateY(0) rotate(-4deg) scale(1)}75%{transform:translateY(-6px) rotate(4deg) scale(1.04)}}
+.celeCharNm{font-size:13px;font-weight:900;color:#ffd85e;margin-bottom:4px}
 /* motion */
 @keyframes popNum{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
 @keyframes flyUp{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}22%{opacity:1;transform:translate(-50%,-4px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
@@ -360,6 +375,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
     <div class="vsrow">
       <div class="side ib">
         <div class="nm" id="nmIb">إبراهيم</div>
+        <div class="figbox" id="figIb"></div>
         <div class="big" id="bigIb">٠</div>
         <div class="of" id="ofIb">من ٠</div>
         <div class="mini"><i id="miniIb"></i></div>
@@ -367,6 +383,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
       <div class="vs"><b>VS</b></div>
       <div class="side hg">
         <div class="nm" id="nmHg">د. هاجر</div>
+        <div class="figbox" id="figHg"></div>
         <div class="big" id="bigHg">٠</div>
         <div class="of" id="ofHg">من ٠</div>
         <div class="mini"><i id="miniHg"></i></div>
@@ -422,6 +439,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
     <div id="tgtGrid" class="tg"></div>
     <button class="main" id="setSave" style="background:#1f7a4d;color:#fff;border-radius:14px;padding:13px;font-size:16px;font-weight:900;width:100%">حفظ الإعدادات</button>
     <div class="err" id="setErr" style="color:#a13b2b;font-size:12.5px;font-weight:800;margin-top:6px;min-height:14px"></div>
+    <button id="pickCharBtn" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:14px;background:#122430;border:1px solid #2bd489;color:#7dffc0;font-weight:900;font-size:14px">غيّر مقاتلك ⚔️</button>
     <div class="meout" id="meOut" style="margin-top:8px"></div>
   </div>
 
@@ -436,6 +454,15 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
   <button id="noteToastX">✕</button>
 </div>
 
+<div class="overlay hide" id="pickOverlay">
+  <div class="pick" style="max-width:460px">
+    <h3>اختار مقاتلك</h3>
+    <p>شخصيتك بتظهر جنب اسمك في التحدّي، واللي متقدّم بتحتفل شخصيته.</p>
+    <div class="pickGrid" id="pickGrid"></div>
+    <button class="ghost" id="pickCancel">إلغاء</button>
+  </div>
+</div>
+
 <div class="addhome hide" id="addHome">
   <div class="t" id="addHomeTxt">حطّ البرنامج على شاشة موبايلك</div>
   <button id="addHomeBtn">أضف للشاشة</button>
@@ -444,7 +471,8 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <div class="overlay hide" id="celeOverlay">
   <div class="pick" style="border-color:#c9a227">
-    <div style="font-size:40px;line-height:1.1">🎉</div>
+    <div id="celeFig"></div>
+    <div id="celeCharName" class="celeCharNm"></div>
     <h3 id="celeTitle">…</h3>
     <p id="celeSub" style="margin-bottom:6px"></p>
     <div id="celeNums" style="font-size:15px;font-weight:900;color:#0c4d32;margin:2px 0 10px"></div>
@@ -487,7 +515,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 </div>
 
 <script>
-var API = "https://script.google.com/macros/s/AKfycbyUXwXIR9PgcbIfJFbDhKy7-U3juzUVJvo1Hj6ErEf_ZAbIz2AZNoWq06C01wBBPnESJA/exec";
+var API = "https://script.google.com/macros/s/AKfycbwii8LqvQyh6eEXNtsou0z3gq4YtQxF3hTCgTlWScf3en4TEgoXc2nu-LkN9kciBBnV/exec";
 var SHEET_URL = "https://docs.google.com/spreadsheets/d/1tCq2oh-6bY_DIovzy2keS41zkhpJlO56egnrCgeY9Es/edit";
 var PEOPLE = {ibrahim:{nm:"إبراهيم", cls:"ib"}, hagar:{nm:"د. هاجر", cls:"hg"}};
 var DH = {
@@ -1407,6 +1435,114 @@ apiWrite = function(q){
 };
 
 paintNotifState();
+</script>
+<script>
+/* ===== FIGHTERS ===== */
+var CHARS = [
+  { id: "saqr",  nm: "صقر الصحراء",  em: "🦅", c: "#ffd85e", c2: "#8a6a12" },
+  { id: "fares", nm: "فارس النيل",   em: "🐎", c: "#5ff0a6", c2: "#0f7a4d" },
+  { id: "asad",  nm: "أسد الكنانة",  em: "🦁", c: "#ffb347", c2: "#a35a10" },
+  { id: "namer", nm: "نمر سيناء",    em: "🐯", c: "#ff9f43", c2: "#8a4a05" },
+  { id: "zeeb",  nm: "ذئب الجبل",    em: "🐺", c: "#b0c4d4", c2: "#3f5666" },
+  { id: "hilal", nm: "هلال البدور",  em: "🌙", c: "#c9a6ff", c2: "#5c2f92" },
+  { id: "najm",  nm: "نجم السهارى",  em: "⭐", c: "#ffe066", c2: "#a3800a" },
+  { id: "nakhl", nm: "نخلة الصبر",   em: "🌴", c: "#7dffc0", c2: "#0c6b45" }
+];
+function charOf(p){
+  var id = (state.chars && state.chars[p]) || "";
+  for (var i = 0; i < CHARS.length; i++) if (CHARS[i].id === id) return CHARS[i];
+  return null;
+}
+function charById(id){
+  for (var i = 0; i < CHARS.length; i++) if (CHARS[i].id === id) return CHARS[i];
+  return null;
+}
+
+function figHtml(ch, size){
+  if (!ch) return '<span class="figEmpty">؟</span>';
+  return '<span class="fig" style="background:radial-gradient(circle at 35% 30%,' + ch.c + '33,' + ch.c2 + '55);border-color:' + ch.c + '">' +
+         '<span class="figEm">' + ch.em + '</span></span>' +
+         '<span class="figNm" style="color:' + ch.c + '">' + ch.nm + '</span>';
+}
+
+/* arena: characters under each name */
+var _arenaFig = paintArena;
+paintArena = function(){
+  _arenaFig();
+  var ib = dayTotal("ibrahim"), hg = dayTotal("hagar");
+  [["ibrahim","figIb"],["hagar","figHg"]].forEach(function(pair){
+    var host = document.getElementById(pair[1]);
+    if (!host) return;
+    var ch = charOf(pair[0]);
+    host.innerHTML = figHtml(ch, 1);
+    host.classList.toggle("lead", (pair[0] === "ibrahim" ? ib > hg : hg > ib));
+  });
+};
+
+/* picker */
+function openPicker(){
+  var host = document.getElementById("pickGrid");
+  var html = "";
+  CHARS.forEach(function(c){
+    var sel = (state.chars && state.chars[me] === c.id) ? " on" : "";
+    html += '<button class="pickCard' + sel + '" data-char="' + c.id + '" style="border-color:' + c.c + '55">' +
+      '<span class="pcEm" style="background:radial-gradient(circle at 35% 30%,' + c.c + '33,' + c.c2 + '55)">' + c.em + '</span>' +
+      '<span class="pcNm" style="color:' + c.c + '">' + c.nm + '</span></button>';
+  });
+  host.innerHTML = html;
+  document.getElementById("pickOverlay").classList.remove("hide");
+  try { history.pushState({ panel: "pick" }, ""); } catch (e) {}
+}
+function closePicker(){
+  document.getElementById("pickOverlay").classList.add("hide");
+}
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-char]");
+  if (b){
+    var id = b.getAttribute("data-char");
+    var ch = charById(id);
+    if (!ch) return;
+    if (me) { state.chars = state.chars || {}; state.chars[me] = id; }
+    paintArena();
+    sTap(6);
+    apiWrite("setchar=1&char=" + id).then(function(s){
+      if (s && s.ok) { applyState(s); setSync("اتحفظ اختيارك ✓"); }
+      else setSync("مفيش نت — هنحاول تاني");
+    });
+    closePicker();
+    try { history.back(); } catch (err) {}
+    return;
+  }
+  var op = e.target.closest("#pickCharBtn");
+  if (op) { openPicker(); return; }
+});
+
+/* celebration: the winner's fighter dances */
+var _cele2 = showCelebration;
+showCelebration = function(){
+  _cele2();
+  var ch = charOf(me) || CHARS[0];
+  var host = document.getElementById("celeFig");
+  if (host){
+    host.innerHTML = '<span class="danceFig" style="background:radial-gradient(circle at 35% 30%,' + ch.c + '44,' + ch.c2 + '66);border-color:' + ch.c + '">' + ch.em + '</span>';
+  }
+  var nm = document.getElementById("celeCharName");
+  if (nm) nm.textContent = ch.nm;
+};
+
+/* after login: if no fighter chosen yet, ask once */
+var _apply2 = applyState;
+applyState = function(s){
+  _apply2(s);
+  var asked = localStorage.getItem("dd_asked_char");
+  if (me && state.chars && !state.chars[me] && !asked){
+    localStorage.setItem("dd_asked_char", "1");
+    setTimeout(openPicker, 700);
+  }
+};
+
+paintArena();
 </script>
 </body>
 </html>
