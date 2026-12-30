@@ -618,7 +618,7 @@ table th,table td{border-color:var(--edge)}
     <div id="cntSess" style="color:#cfe3da;font-size:13.5px;font-weight:800;margin-bottom:8px">—</div>
     <button id="cntBig" style="width:100%;border:0;border-radius:26px;padding:14px 8px 14px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d;font-family:inherit">
       <div id="cntNum" style="font-size:140px;font-weight:900;line-height:1;white-space:nowrap;text-align:center">٠</div>
-      <div id="cntTarget" style="font-size:22px;font-weight:900;opacity:.9;margin-top:10px;white-space:nowrap">من ١٠٠</div>
+      <div id="cntTarget" style="font-size:24px;font-weight:900;margin-top:12px;white-space:nowrap;background:rgba(0,0,0,.16);border-radius:999px;padding:5px 16px;display:inline-block">من ١٠٠</div>
     </button>
     <div style="font-size:13.5px;color:#cfe3da;font-weight:800;margin-top:10px">دوس على الرقم عشان تزوّد واحد</div>
     <button class="ghost" id="cntClose" style="margin-top:10px">رجوع</button>
@@ -666,7 +666,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 20:50";
+var BUILD = "2026-12-30 20:55";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
