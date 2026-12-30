@@ -580,7 +580,7 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-30 18:58";
+var BUILD = "2026-12-30 19:12";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -1541,6 +1541,7 @@ async function pushDiagUpdate(){
     var dh = regs.filter(function(r){ return r.scope.indexOf("/dhikr-duel/") > -1; });
     var s = "SW:" + (dh.length ? "\u2713" : "\u2717");
     if (dh.length) {
+      try { window.__regUrls = dh.map(function(r){ return (r.active ? r.active.scriptURL : (r.installing ? r.installing.scriptURL : (r.waiting ? r.waiting.scriptURL : "?"))) + "@" + r.scope; }).join(" "); } catch (e3) {}
       try {
         var ps = await dh[0].pushManager.getSubscription();
         s += " push:" + (ps ? "\u2713" : "\u2717");
@@ -1561,18 +1562,18 @@ async function pushRepair(OS){
     var ps = await reg.pushManager.getSubscription();
     if (ps) return;
     __pushTries++;
-    try { await OS.User.PushSubscription.optOut(); } catch (e) { try { __pushErr = "out:" + String(e && e.message || e).slice(0,40); } catch (e2) {} }
+    try { await OS.User.PushSubscription.optOut(); } catch (e) { try { __pushErr = "out:" + String(e && e.message || e).slice(0,140); } catch (e2) {} }
     await new Promise(function(r){ setTimeout(r, 1200); });
-    try { await OS.User.PushSubscription.optIn(); } catch (e) { try { __pushErr = "in:" + String(e && e.message || e).slice(0,40); } catch (e2) {} }
+    try { await OS.User.PushSubscription.optIn(); } catch (e) { try { __pushErr = "in:" + String(e && e.message || e).slice(0,140); } catch (e2) {} }
     if (me) { try { OS.login(me); } catch (e) {} }
     await new Promise(function(r){ setTimeout(r, 2500); });
     try {
       var after = await reg.pushManager.getSubscription();
       if (!after && !__pushErr) __pushErr = "no-sub-after-optin";
     } catch (e) {}
-  } catch (e) { try { __pushErr = "repair:" + String(e && e.message || e).slice(0,40); } catch (e2) {} }
+  } catch (e) { try { __pushErr = "repair:" + String(e && e.message || e).slice(0,140); } catch (e2) {} }
 }
-setInterval(function(){ pushDiagUpdate(); try { pushRepair(window.__OS); } catch (e) {} }, 6000);
+setInterval(function(){ pushDiagUpdate(); try { pushRepair(window.__OS); } catch (e) {} try { osSelfSub(window.__OS); } catch (e) {} }, 6000);
 function pushDiagSend(){
   try {
     var d = window.__pushDiag || "";
@@ -1580,7 +1581,7 @@ function pushDiagSend(){
       + "&sw=" + encodeURIComponent(d.indexOf("SW:\u2713") > -1 ? "yes" : "no")
       + "&push=" + encodeURIComponent(d.indexOf("push:\u2713") > -1 ? "yes" : "no")
       + "&perm=" + encodeURIComponent(window.Notification ? Notification.permission : "na")
-      + "&err=" + encodeURIComponent(String(window.__pushErr || "").slice(0, 120))
+      + "&err=" + encodeURIComponent((function(){ var e = String(window.__pushErr || ""); return e.length > 140 ? (e.slice(0,60) + " \u2026 " + e.slice(-78)) : e; })())
       + "&ua=" + encodeURIComponent(String(navigator.userAgent || "").slice(0, 120));
     fetch(API + "?" + q + "&email=" + encodeURIComponent(email || ""), { cache: "no-store" }).catch(function(){});
   } catch (e) {}
@@ -1597,9 +1598,9 @@ function pushRegTxt(){
     if (!OS || !OS.User || !OS.User.PushSubscription) return " · الجهاز لسه بيتسجّل…";
     if (OS.User.PushSubscription.optedIn && OS.User.PushSubscription.id){
       var sid = String(OS.User.PushSubscription.id).replace(/-/g, "").slice(0, 6);
-      return " · الجهاز متسجّل ✓ " + (OS.User.externalId || "بلا اسم") + " " + sid + (window.__pushDiag ? " · " + window.__pushDiag : "") + (__pushErr ? " · " + __pushErr : "");
+      return " · الجهاز متسجّل ✓ " + (OS.User.externalId || "بلا اسم") + " " + sid + (window.__pushDiag ? " · " + window.__pushDiag : "");
     }
-    return " · الجهاز مش متسجّل" + (window.__pushDiag ? " · " + window.__pushDiag : "") + (__pushErr ? " · " + __pushErr : "");
+    return " · الجهاز مش متسجّل" + (window.__pushDiag ? " · " + window.__pushDiag : "");
   } catch (e) { return ""; }
 }
 function browserNotify(n){
@@ -1841,7 +1842,7 @@ function osEnsureSub(OS){
     if (perm === "granted" && sub.optedIn === false){
       Promise.resolve(sub.optIn()).then(function(){
         if (me) { try { OS.login(me); } catch (e) {} }
-      }).catch(function(e){ try { __pushErr = "optin:" + String(e && e.message || e).slice(0,40); } catch (e2) {} });
+      }).catch(function(e){ try { __pushErr = "optin:" + String(e && e.message || e).slice(0,140); } catch (e2) {} });
       return;
     }
     if (perm === "granted" && sub.optedIn === true && me && OS.User.externalId !== me){
@@ -1858,15 +1859,42 @@ try {
     navigator.serviceWorker.register("/dhikr-duel/OneSignalSDKWorker.js", { scope: "/dhikr-duel/" }).catch(function(){});
   }
 } catch (e) {}
+var OS_VAPID = "BMzCIzYqtgz2Bx7S6aPVK6lDWets7kGm-pgo2H4RixFikUaNIoPqjPBBOEWMAfeFjuT9mAvbe-lckGi6vvNEiW0";
+function osB64(s){
+  var p = (s + "=".repeat((4 - s.length % 4) % 4)).replace(/-/g,"+").replace(/_/g,"/");
+  var raw = atob(p), out = new Uint8Array(raw.length);
+  for (var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+  return out;
+}
+var __selfSubDone = false;
+async function osSelfSub(OS){
+  try {
+    if (__selfSubDone || !OS || !OS.User || !OS.User.PushSubscription) return;
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    if (!navigator.serviceWorker) return;
+    var reg = await navigator.serviceWorker.getRegistration("/dhikr-duel/");
+    if (!reg || !reg.active || !reg.pushManager) return;
+    var ps = await reg.pushManager.getSubscription();
+    if (!ps){
+      ps = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: osB64(OS_VAPID) });
+      try { __pushErr = "selfsub:ok"; } catch(e){}
+    }
+    __selfSubDone = true;
+    try { if (me) OS.login(me); } catch(e){}
+    try { await OS.User.PushSubscription.optIn(); } catch(e){ __pushErr = "selfin:" + String(e && e.message || e).slice(0,140); }
+  } catch(e){ try { __pushErr = "selfsub:" + String(e && e.message || e).slice(0,140); } catch(e2){} }
+}
 OneSignalDeferred.push(async function(OS){
   try {
     await OS.init({
       appId: OS_APP_ID,
+      path: "/",
       serviceWorkerParam: { scope: "/dhikr-duel/" },
-      serviceWorkerPath: "/dhikr-duel/OneSignalSDKWorker.js",
+      serviceWorkerPath: "dhikr-duel/OneSignalSDKWorker.js",
+      serviceWorkerOverrideForTypical: true,
       promptOptions: { slidedown: { prompts: [] } }
     });
-  } catch (e) { try { __pushErr = "init:" + String(e && e.message || e).slice(0,40); } catch (e2) {} }
+  } catch (e) { try { __pushErr = "init:" + String(e && e.message || e).slice(0,140); } catch (e2) {} }
   window.__OS = OS;
   osLogin(OS);
   osEnsureSub(OS);
