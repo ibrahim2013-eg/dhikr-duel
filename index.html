@@ -742,6 +742,7 @@ function applyState(s){
   if (s.days) state.days = s.days;
   if (s.totals) state.totals = s.totals;
   if (s.audit) state.audit = s.audit;
+  if (s.chars) state.chars = s.chars;
   localStorage.setItem("dd_state", JSON.stringify(state));
   paintAll();
   maybeCelebrate();
