@@ -376,6 +376,9 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .figbox.win{border-color:rgba(255,216,94,.85);box-shadow:0 0 22px rgba(255,216,94,.35)}
 .figNm{display:none}
 .figbox.sad .fig img{filter:grayscale(1) brightness(.45) contrast(.9)}
+.figbox.sad.loseclip .fig img{filter:saturate(.6) brightness(.85) contrast(1.02);transform:none;object-fit:contain;object-position:center bottom}
+.figbox.sad.loseclip .fig{animation:none}
+.figbox.sad.loseclip .figbox.sad::before{opacity:.25}
 .figbox.sad::after{content:"💧";position:absolute;top:6px;right:8px;font-size:20px;z-index:3}
 .figbox.sad{background:#070c0f;border-color:rgba(120,140,150,.35);box-shadow:none}
 .figbox.sad .fig{opacity:.8}
@@ -1496,16 +1499,16 @@ var CHARS = [
   { id:"ken",     nm:"Ken",     c:"#e03a3a" },
   { id:"luke",    nm:"Luke",    c:"#4fc3f7" },
   { id:"guile",   nm:"Guile",   c:"#3fae5a" },
-  { id:"zangief", nm:"Zangief", c:"#e6b422" },
-  { id:"blanka",  nm:"Blanka",  c:"#4fb356" },
-  { id:"deejay",  nm:"Dee Jay",  c:"#2fb6a8" },
-  { id:"dhalsim", nm:"Dhalsim", c:"#e07b22" }
+  { id:"deejay",  nm:"Dee Jay", c:"#2fb6a8" }
 ];
-var IDLE = {ryu:1, ken:1, luke:1, guile:1, zangief:1, blanka:1, dhalsim:1, deejay:1};
-function charImg(ch, win){
-  if (IDLE[ch.id]) return "anim2/" + ch.id + ".webp";
-  if (win) return "anim/" + ch.id + "-win.webp";
-  return ch.id + ".webp";
+var IDLE = {ryu:1, ken:1, luke:1, guile:1, deejay:1};
+var WIN  = {ryu:1, ken:1, luke:1, guile:1, deejay:1};
+var LOSE = {};                 /* filled as each KO clip lands */
+var FALLBACK = {ibrahim:"ryu", hagar:"deejay"};
+function charImg(ch, st){
+  if (st === "win"  && WIN[ch.id])  return "anim2/" + ch.id + "-win.webp";
+  if (st === "lose" && LOSE[ch.id]) return "anim2/" + ch.id + "-lose.webp";
+  return "anim2/" + ch.id + ".webp";
 }
 function charOf(p){
   var id = (state.chars && state.chars[p]) || "";
@@ -1518,7 +1521,7 @@ function charById(id){
 }
 
 var HEAD = {ryu:[0.537,0.119],ken:[0.329,0.086],luke:[0.535,0.022],guile:[0.712,0.125],
-            zangief:[0.627,0.028],blanka:[0.599,0.075],dhalsim:[0.364,0.131],deejay:[0.406,0.022]};
+            deejay:[0.406,0.022]};
 function placeCrowns(){
   var hosts = document.querySelectorAll(".figbox.win");
   for (var i = 0; i < hosts.length; i++){
@@ -1536,11 +1539,12 @@ function placeCrowns(){
 window.addEventListener("resize", placeCrowns);
 window.addEventListener("orientationchange", placeCrowns);
 
-function figHtml(ch, win){
+function figHtml(ch, st){
   if (!ch) return '<span class="figEmpty">؟</span>';
-  var live = (!win && IDLE[ch.id]) ? " anim" : "";
-  var crown = win ? '<b class="crown" data-id="' + ch.id + '">👑</b>' : "";
-  return '<span class="fig' + live + '"><img src="' + charImg(ch, win) + '" alt="' + ch.nm + '" loading="lazy" decoding="async">' + crown + '</span>';
+  var hasClip = (st === "win" && WIN[ch.id]) || (st === "lose" && LOSE[ch.id]);
+  var live = hasClip ? " anim" : "";
+  var crown = (st === "win") ? '<b class="crown" data-id="' + ch.id + '">👑</b>' : "";
+  return '<span class="fig' + live + '"><img src="' + charImg(ch, st) + '" alt="' + ch.nm + '" loading="lazy" decoding="async">' + crown + '</span>';
 }
 
 /* arena: characters under each name */
@@ -1555,7 +1559,9 @@ paintArena = function(){
     var ahead = (pair[0] === "ibrahim" ? ib > hg : hg > ib);
     var behind = (pair[0] === "ibrahim" ? hg > ib : ib > hg);
     var isDraw = (ib === hg);
-    host.innerHTML = figHtml(ch, ahead && !isDraw);
+    var st = isDraw ? "" : (ahead ? "win" : "lose");
+    host.innerHTML = figHtml(ch, st);
+    host.classList.toggle("loseclip", st === "lose" && !!LOSE[ch.id]);
     host.classList.toggle("draw", isDraw);
     host.classList.toggle("win", ahead && !isDraw);
     host.classList.toggle("lead", ahead && !isDraw);
@@ -1642,6 +1648,13 @@ showCelebration = function(){
 var _apply2 = applyState;
 applyState = function(s){
   _apply2(s);
+  var fixed = false;
+  state.chars = state.chars || {};
+  ["ibrahim","hagar"].forEach(function(p){
+    var id = state.chars[p];
+    if (id && !charById(id)) { state.chars[p] = FALLBACK[p]; fixed = true; }
+  });
+  if (fixed) paintArena();
   var asked = localStorage.getItem("dd_asked_char");
   if (me && state.chars && !state.chars[me] && !asked){
     localStorage.setItem("dd_asked_char", "1");
