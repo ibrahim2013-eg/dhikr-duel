@@ -369,7 +369,9 @@ tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .side .mini{order:4;width:92%;height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 0 6px}
 .figbox{order:5;width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;position:relative;border:2px solid rgba(255,216,94,.3);background:#08131a;box-shadow:0 10px 22px rgba(0,0,0,.45)}
 .figbox .fig{position:absolute;inset:0;width:100%;height:100%;display:block}
-.fig img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.fig img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+.figbox.win .fig img{object-fit:cover;object-position:center top}
+.figbox.win{border-color:rgba(255,216,94,.85);box-shadow:0 0 22px rgba(255,216,94,.35)}
 .figNm{display:none}
 .figbox.sad .fig img{filter:grayscale(1) brightness(.55)}
 .figbox.sad::after{content:"💧";position:absolute;top:6px;right:8px;font-size:18px;z-index:3}
@@ -1463,14 +1465,14 @@ paintNotifState();
 var CHARS = [
   { id:"ryu",     nm:"Ryu",     c:"#d63a2f" },
   { id:"ken",     nm:"Ken",     c:"#e03a3a" },
-  { id:"chunli",  nm:"Chun-Li", c:"#ffd85e" },
+  { id:"luke",    nm:"Luke",    c:"#4fc3f7" },
   { id:"guile",   nm:"Guile",   c:"#3fae5a" },
   { id:"zangief", nm:"Zangief", c:"#e6b422" },
   { id:"blanka",  nm:"Blanka",  c:"#4fb356" },
-  { id:"cammy",   nm:"Cammy",   c:"#2f6fd0" },
+  { id:"rashid",  nm:"Rashid",  c:"#e8c15a" },
   { id:"dhalsim", nm:"Dhalsim", c:"#e07b22" }
 ];
-function charImg(ch, win){ return "anim/" + ch.id + (win ? "-win.webp" : "-intro.webp"); }
+function charImg(ch, win){ return win ? ("anim/" + ch.id + "-win.webp") : (ch.id + ".webp"); }
 function charOf(p){
   var id = (state.chars && state.chars[p]) || "";
   for (var i = 0; i < CHARS.length; i++) if (CHARS[i].id === id) return CHARS[i];
@@ -1499,6 +1501,7 @@ paintArena = function(){
     var myWin = (pair[0] === "ibrahim" ? ib >= tgt : hg >= tgt);
     var otherWin = (pair[0] === "ibrahim" ? hg >= tgt : ib >= tgt);
     host.innerHTML = figHtml(ch, myWin);
+    host.classList.toggle("win", myWin);
     var ahead = (pair[0] === "ibrahim" ? ib > hg : hg > ib);
     host.classList.toggle("lead", ahead);
     host.classList.toggle("sad", otherWin && !myWin);
