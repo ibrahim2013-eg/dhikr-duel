@@ -856,7 +856,7 @@ function paintCards(){
         '<input id="m_'+k+'" type="number" inputmode="numeric" min="0" placeholder="اكتب الرقم">' +
         '<button class="inc" data-man="inc" data-k="'+k+'">زوّد</button>' +
         '<button class="set" data-man="set" data-k="'+k+'">خلّي العدّاد =</button>' +
-        '<button class="undo" data-man="undo" data-k="'+k+'" '+(undoStack[sess][k].length?'':'disabled')+'>ارجع خطوة</button>' +
+        '<button class="undo" data-man="undo" data-k="'+k+'">ارجع خطوة</button>' +
       '</div>' +
     '</div>';
   });
@@ -1011,7 +1011,7 @@ function paintCardOne(k){
   if (c) c.innerHTML = arNum(v) + '<small>من ' + arNum(goal) + '</small>';
   if (b) b.style.width = (goal ? Math.min(100, Math.round(v*100/goal)) : 0) + '%';
   var u = document.querySelector('[data-man="undo"][data-k="' + k + '"]');
-  if (u) u.disabled = !undoStack[sess][k].length;
+  if (u) u.disabled = false;
 }
 
 function load(){
@@ -1136,10 +1136,8 @@ document.getElementById("cards").addEventListener("click", function(e){
   if (b.getAttribute("data-man") === "inc") { var v = readNum("m_"+k); if (v !== null) { add(v, k); document.getElementById("m_"+k).value = ""; } return; }
   if (b.getAttribute("data-man") === "set") { var v2 = readNum("m_"+k); if (v2 !== null) { setVal(v2, k); document.getElementById("m_"+k).value = ""; } return; }
   if (b.getAttribute("data-man") === "undo") {
-    if (!undoStack[sess][k].length) return;
-    var amt = undoStack[sess][k].pop();
-    add(-amt, k, true);
-    setSync("اتشال آخر إضافة");
+    /* plain step down by one, never below zero */
+    add(-1, k, true);
     return;
   }
 });
