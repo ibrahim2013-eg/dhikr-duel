@@ -1002,7 +1002,7 @@ document.getElementById("loginBtn").addEventListener("click", function(){
 
 document.addEventListener("visibilitychange", function(){ if (!document.hidden) load(); });
 window.addEventListener("online", function(){ setSync("رجع النت — بزامن…"); load(); });
-setInterval(function(){ if (!document.hidden && email) load(); }, 30000);
+setInterval(function(){ if (email) load(); }, 30000);
 
 function closePanels(){
   ["dayOverlay","celeOverlay"].forEach(function(id){
