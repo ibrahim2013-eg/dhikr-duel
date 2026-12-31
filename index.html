@@ -662,7 +662,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-31 16:36";
+var BUILD = "2026-12-31 17:00";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -1133,9 +1133,8 @@ function add(amount, k, noTrack){
   var o = dayObj(d);
   var prev = Number(o[me][sess][k]) || 0;
   var prevTot = Number(state.totals[me]) || 0;
-  var cap = goalOf(k);
-  /* العدّاد ما يعدّيش هدفه: لو هو فوقه خلاص ما ينزلش، ولو الضغطة هتعدّي بتوقف عند الهدف */
-  var next = (prev >= cap) ? prev : Math.min(cap, Math.max(0, prev + amount));
+  /* مفيش سقف: الرقم بيكمل فوق الهدف عادي */
+  var next = Math.max(0, prev + amount);
   o[me][sess][k] = next;
   state.totals[me] = Math.max(0, prevTot + (next - prev));
   var applied = next - prev;
@@ -1177,8 +1176,7 @@ function setVal(v, k){
   var o = dayObj(d);
   var prev = Number(o[me][sess][k]) || 0;
   var prevTot = Number(state.totals[me]) || 0;
-  var capS = goalOf(k);
-  v = Math.min(capS, Math.max(0, v));
+  v = Math.max(0, v);
   o[me][sess][k] = v;
   state.totals[me] = Math.max(0, prevTot + (v - prev));
   paintCardOne(k); paintArena(); paintSess();
@@ -2075,8 +2073,7 @@ function addLocal(amount, k, s2){
   var d = curDay();
   var o = dayObj(d);
   var prev = Number(o[me][s2][k]) || 0;
-  var capL = goalOf(k);
-  var next = (prev >= capL) ? prev : Math.min(capL, Math.max(0, prev + amount));
+  var next = Math.max(0, prev + amount);
   var applied = next - prev;
   if (!applied) return;
   o[me][s2][k] = next;
