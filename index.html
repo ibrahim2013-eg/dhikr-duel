@@ -1989,7 +1989,9 @@ paintArena = function(){
     var isDraw = (ib === hg);
     var isNeutral = (ib === 0 && hg === 0);
     var st = (isDraw || isNeutral) ? "" : (ahead ? "win" : "lose");
-    host.innerHTML = figHtml(ch, st);
+    /* الصورة بتتبني بس لما المقاتل أو حالته تتغيّر */
+    var fk = ch.id + "|" + st;
+    if (host.getAttribute("data-fig") !== fk) { host.innerHTML = figHtml(ch, st); host.setAttribute("data-fig", fk); }
     host.classList.toggle("loseclip", st === "lose" && !!LOSE[ch.id]);
     host.classList.toggle("draw", isDraw && !isNeutral);
     host.classList.toggle("neutral", isNeutral);
