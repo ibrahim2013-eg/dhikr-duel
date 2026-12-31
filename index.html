@@ -662,7 +662,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-31 17:15";
+var BUILD = "2026-12-31 17:20";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -997,6 +997,7 @@ function _unusedPaintMe(){
 
 function paintAll(){ paintHeader(); paintArena(); paintSess(); paintCards(); paintWeek(); paintDays(); paintAudit(); paintSettings(); paintMe(); showBuild(); }
 
+var stateFrozen = false;
 function applyState(s){
   if (!s || s.ok !== true) return;
   /* اليوم بيتثبّت أول ما الصفحة تفتح — ما بيتغيّرش في نص العدّ، عشان الرقم ما يقلبش بين يومين */
@@ -1020,12 +1021,11 @@ function applyState(s){
   state.start = s.start || state.start;
   state.after10 = s.after10 || state.after10;
   if (typeof s.seat2 === "string") state.seat2 = s.seat2;
-  /* ما نستبدلش الأرقام اللي على الشاشة برد قديم وقت ما فيه كتابات لسه ماشية */
-  /* الرقم اللي على الشاشة بيتظبط من السيرفر أول ما تخلص الكتابات — الطابور المحلي مش بيمنع التصحيح */
-  var _busy = (inflight > 0);
-  if (!_busy) {
+  /* الرقم بيتثبت أول ما يظهر على الشاشة: بعد كده مفيش رد سيرفر ولا تحديث دوري بيغيّره — الضغط بس */
+  if (!stateFrozen) {
     if (s.days) state.days = s.days;
     if (s.totals) state.totals = s.totals;
+    stateFrozen = true;
   }
   if (s.audit) state.audit = s.audit;
   if (s.chars) state.chars = s.chars;
@@ -1163,10 +1163,8 @@ function add(amount, k, noTrack){
     }
     setSync("متزامن ✓");
   }, function(s){
-    o[me][sess][k] = prev; state.totals[me] = prevTot;
-    if (applied && !noTrack) undoStack[sess][k].pop();
-    paintCardOne(k); paintArena(); paintSess();
-    setSync(s.msg || "سجّل إيميلك الأول");
+    /* الكتابة فشلت: الرقم بيفضل زي ما هو، ومفيش رجوع لوحده */
+    setSync("الرقم ثابت على الشاشة — مش اتحفظ");
     askLogin(s.msg || "سجّل إيميلك الأول عشان تقدر تضيف");
   }, function(){
     pending.push(item);
@@ -1189,9 +1187,8 @@ function setVal(v, k){
   queueWrite("set=" + encodeURIComponent(v) + "&session=" + sess + "&dhikr=" + k + "&day=" + encodeURIComponent(d) + "&src=setbtn", function(s){
     applyState(s); setSync("متزامن ✓");
   }, function(s){
-    o[me][sess][k] = prev; state.totals[me] = prevTot;
-    paintCardOne(k); paintArena(); paintSess();
-    setSync(s.msg || "سجّل إيميلك الأول");
+    /* الرقم بيفضل زي ما هو — مفيش رجوع لوحده */
+    setSync("الرقم ثابت على الشاشة — مش اتحفظ");
     askLogin(s.msg || "سجّل إيميلك الأول");
   });
 }
