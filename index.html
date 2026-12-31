@@ -662,7 +662,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2026-12-31 17:00";
+var BUILD = "2026-12-31 17:15";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -872,7 +872,6 @@ function paintCards(){
         '<input id="m_'+k+'" type="number" inputmode="numeric" min="0" placeholder="اكتب الرقم">' +
         '<button class="inc" data-man="inc" data-k="'+k+'">زوّد</button>' +
         '<button class="set" data-man="set" data-k="'+k+'">خلّي العدّاد =</button>' +
-        '<button class="undo" data-man="undo" data-k="'+k+'">ارجع خطوة</button>' +
       '</div>' +
     '</div>';
   });
@@ -1022,7 +1021,8 @@ function applyState(s){
   state.after10 = s.after10 || state.after10;
   if (typeof s.seat2 === "string") state.seat2 = s.seat2;
   /* ما نستبدلش الأرقام اللي على الشاشة برد قديم وقت ما فيه كتابات لسه ماشية */
-  var _busy = (inflight > 0) || (pending && pending.length);
+  /* الرقم اللي على الشاشة بيتظبط من السيرفر أول ما تخلص الكتابات — الطابور المحلي مش بيمنع التصحيح */
+  var _busy = (inflight > 0);
   if (!_busy) {
     if (s.days) state.days = s.days;
     if (s.totals) state.totals = s.totals;
@@ -1049,11 +1049,18 @@ var cntAccSess = localStorage.getItem("dd_cntacc_sess") || "";
 var cntAccKey = localStorage.getItem("dd_cntacc_key") || "";
 var cntAccDay = localStorage.getItem("dd_cntacc_day") || "";
 function curDay(){ return dayLock || state.today || todayKey(); }
+function apiWriteT(q){
+  /* أي كتابة ليها سقف وقت: لو الرد اتأخر، بنفكّ القفل ونكمّل بدل ما الشاشة تتعلق */
+  return Promise.race([
+    apiWrite(q),
+    new Promise(function(res){ setTimeout(function(){ res(null); }, 12000); })
+  ]);
+}
 function queueWrite(q, onOk, onAuth, onFail){
   inflight++; writeSeq++;
   /* الطابور ما ينكسرش أبدًا: أي خطأ في رد أو في الرسم بيتاكل، والكتابة اللي بعده بتكمل */
   writeChain = writeChain.then(function(){
-    return apiWrite(q).then(function(s){ return s; }, function(){ return null; }).then(function(s){
+    return apiWriteT(q).then(function(s){ return s; }, function(){ return null; }).then(function(s){
       inflight--;
       try {
         if (s && s.ok) { if (inflight === 0 && onOk) onOk(s); return s; }
@@ -1070,8 +1077,6 @@ function paintCardOne(k){
   var c = document.getElementById("c_" + k), b = document.getElementById("b_" + k);
   if (c) c.innerHTML = arNum(v) + '<small>من ' + arNum(goal) + '</small>';
   if (b) b.style.width = (goal ? Math.min(100, Math.round(v*100/goal)) : 0) + '%';
-  var u = document.querySelector('[data-man="undo"][data-k="' + k + '"]');
-  if (u) u.disabled = false;
 }
 
 function load(){
@@ -1215,11 +1220,6 @@ document.getElementById("cards").addEventListener("click", function(e){
   if (b.hasAttribute("data-add")) { add(parseInt(b.getAttribute("data-add"),10), k); return; }
   if (b.getAttribute("data-man") === "inc") { var v = readNum("m_"+k); if (v !== null) { add(v, k); document.getElementById("m_"+k).value = ""; } return; }
   if (b.getAttribute("data-man") === "set") { var v2 = readNum("m_"+k); if (v2 !== null) { setVal(v2, k); document.getElementById("m_"+k).value = ""; } return; }
-  if (b.getAttribute("data-man") === "undo") {
-    /* plain step down by one, never below zero */
-    add(-1, k, true);
-    return;
-  }
 });
 
 document.getElementById("cards").addEventListener("click", function(e){
