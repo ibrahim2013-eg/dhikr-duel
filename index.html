@@ -1039,6 +1039,11 @@ function apiWrite(q){
 
 /* serialised writes: taps must land in order and never be rolled back by a stale reply */
 var writeChain = Promise.resolve(), inflight = 0, writeSeq = 0, dayLock = "";
+/* عدّاد الشاشة الكبيرة: بنجمع الضغطات محليًا وبنبعت مجموعها مرة واحدة لما يقفل */
+var cntAcc = Number(localStorage.getItem("dd_cntacc") || 0) || 0;
+var cntAccSess = localStorage.getItem("dd_cntacc_sess") || "";
+var cntAccKey = localStorage.getItem("dd_cntacc_key") || "";
+var cntAccDay = localStorage.getItem("dd_cntacc_day") || "";
 function curDay(){ return dayLock || state.today || todayKey(); }
 function queueWrite(q, onOk, onAuth, onFail){
   inflight++; writeSeq++;
@@ -1083,6 +1088,7 @@ function load(){
     if (seq0 !== writeSeq || inflight > 0) { setTimeout(function(){ try { load(); } catch (e) {} }, 1500); return; }
     applyState(s);
     reapplyPending();
+    try { if (cntAcc) flushCounter(); } catch (e) { }
     pushDiagOnce();
     setSync("متزامن ✓");
     flush();
@@ -1386,12 +1392,14 @@ document.getElementById("loginBtn").addEventListener("click", function(){
   });
 });
 
-document.addEventListener("visibilitychange", function(){ if (!document.hidden) { load(); checkBuild(); } });
+document.addEventListener("visibilitychange", function(){ if (document.hidden) { try { flushCounter(); } catch (e) { } } else { load(); checkBuild(); } });
+window.addEventListener("pagehide", function(){ try { flushCounter(); } catch (e) { } });
 setTimeout(checkBuild, 4000);
 window.addEventListener("online", function(){ setSync("رجع النت — بزامن…"); load(); });
 setInterval(function(){ if (email) load(); }, 30000);
 
 function closePanels(){
+  try { var _c = document.getElementById("cntOverlay"); if (_c && _c.className.indexOf("hide") < 0) flushCounter(); } catch (e) { }
   ["dayOverlay","celeOverlay","pickOverlay","auditOverlay","homeOverlay","planOverlay","cntOverlay"].forEach(function(id){
     var el = document.getElementById(id);
     if (el) el.classList.add("hide");
@@ -2042,6 +2050,50 @@ function openAudit(){
 }
 function closeAudit(){ closePanels(); }
 var cntK = "", cntS = "m";
+function saveCntAcc(){
+  try {
+    if (cntAcc) {
+      localStorage.setItem("dd_cntacc", String(cntAcc));
+      localStorage.setItem("dd_cntacc_sess", cntAccSess);
+      localStorage.setItem("dd_cntacc_key", cntAccKey);
+      localStorage.setItem("dd_cntacc_day", cntAccDay);
+    } else {
+      localStorage.removeItem("dd_cntacc"); localStorage.removeItem("dd_cntacc_sess"); localStorage.removeItem("dd_cntacc_key"); localStorage.removeItem("dd_cntacc_day");
+    }
+  } catch (e) { }
+}
+function addLocal(amount, k, s2){
+  if (!email || !me) return;
+  var d = curDay();
+  var o = dayObj(d);
+  var prev = Number(o[me][s2][k]) || 0;
+  var next = Math.max(0, prev + amount);
+  var applied = next - prev;
+  if (!applied) return;
+  o[me][s2][k] = next;
+  state.totals[me] = Math.max(0, (Number(state.totals[me]) || 0) + applied);
+  cntAcc += applied; cntAccSess = s2; cntAccKey = k; cntAccDay = d; saveCntAcc();
+  try { localStorage.setItem("dd_state", JSON.stringify(state)); } catch (e) { }
+  paintCardOne(k); paintArena(); paintSess(); sTap();
+  setSync("الرقم بيتحفظ لما تقفل العدّاد");
+}
+/* بيتبعت مرة واحدة: مجموع اللي اتعدّ في الجلسة */
+function flushCounter(){
+  if (!cntAcc || !email || !me) return;
+  var amount = cntAcc, k = cntAccKey || cntK, s2 = cntAccSess || sess, d = cntAccDay || curDay();
+  cntAcc = 0; cntAccSess = ""; cntAccKey = ""; cntAccDay = ""; saveCntAcc();
+  var item = { action: "add", amount: amount, session: s2, dhikr: k, day: d };
+  setSync("بيتحفظ…");
+  queueWrite("add=" + encodeURIComponent(amount) + "&session=" + s2 + "&dhikr=" + k + "&day=" + encodeURIComponent(d), function (s) {
+    applyState(s); setSync("متزامن ✓");
+  }, function (s) {
+    setSync(s.msg || "سجّل إيميلك الأول");
+  }, function () {
+    pending.push(item);
+    try { localStorage.setItem("dd_pending", JSON.stringify(pending)); } catch (e) { }
+    setSync("مفيش نت — الرقم محفوظ على الموبايل");
+  });
+}
 function openCounter(k){
   cntK = k; cntS = sess;
   paintCounter();
@@ -2098,7 +2150,7 @@ function openPlan(){
 }
 document.addEventListener("click", function(e){
   if (e.target.closest("#planPill") || e.target.closest("#planPill2")) { openPlan(); }
-  if (e.target.closest("#cntBig")) { if (cntK) { add(1, cntK); paintCounter(); } return; }
+  if (e.target.closest("#cntBig")) { if (cntK) { addLocal(1, cntK, cntS); paintCounter(); } return; }
   if (e.target.closest("#cntClose")) { closePanels(); try { history.back(); } catch (err) {} return; }
   if (e.target.closest("#planClose")) { closePanels(); try { history.back(); } catch (err) {} }
 });
