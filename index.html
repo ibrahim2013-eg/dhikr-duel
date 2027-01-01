@@ -79,6 +79,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .dhead .c small{font-size:13px;color:var(--muted);font-weight:700}
 .dbar{height:10px;background:#efe9d6;border-radius:999px;overflow:hidden;margin:7px 0 8px}
 .dbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#1f9a63,#0c4d32);transition:width .35s ease}
+.dcard .c small.goalTap{border-bottom:1px dashed rgba(12,77,50,.45);cursor:pointer}
 .dtxt{font-size:16px;line-height:1.95;font-weight:600;color:#2b3a31;text-align:center;background:#fbf7e8;border:1px solid #efe5cb;border-radius:14px;padding:9px 10px;margin-bottom:8px}
 .dtxt.long{max-height:104px;overflow:hidden;position:relative}
 .dtxt.long:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,rgba(251,247,232,0),#fbf7e8)}
@@ -608,6 +609,26 @@ table th,table td{border-color:var(--edge)}
   </div>
 </div>
 
+<div class="overlay hide" id="goalOverlay">
+  <div class="pick">
+    <h3 id="goalTitle">هدف الذكر</h3>
+    <p style="font-size:13px;color:#cfe3da;font-weight:800;margin:0 0 10px">الرقم ده بيتطبق على الاتنين من دلوقتي</p>
+    <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:10px">
+      <div style="flex:1;text-align:center">
+        <div style="font-size:13px;font-weight:900;margin-bottom:6px">الصبح</div>
+        <input id="goalM" type="number" inputmode="numeric" min="1" style="width:100%;padding:12px;border-radius:14px;border:2px solid #d9d3c2;font-family:inherit;font-size:22px;font-weight:900;text-align:center">
+      </div>
+      <div style="flex:1;text-align:center">
+        <div style="font-size:13px;font-weight:900;margin-bottom:6px">المساء</div>
+        <input id="goalE" type="number" inputmode="numeric" min="1" style="width:100%;padding:12px;border-radius:14px;border:2px solid #d9d3c2;font-family:inherit;font-size:22px;font-weight:900;text-align:center">
+      </div>
+    </div>
+    <div id="goalErr" style="font-size:13px;font-weight:800;color:#a13b2b;min-height:18px"></div>
+    <button class="go" id="goalSave" style="width:100%;padding:14px;border:0;border-radius:16px;font-family:inherit;font-size:17px;font-weight:900;background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d">اتحفظ</button>
+    <button class="ghost" id="goalClose" style="margin-top:10px">رجوع</button>
+  </div>
+</div>
+
 <div class="overlay hide" id="cntOverlay">
   <div class="pick" style="text-align:center">
     <h3 id="cntTitle">—</h3>
@@ -662,7 +683,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec";
-var BUILD = "2027-01-01 01:42";
+var BUILD = "2027-01-01 12:05";
 function showBuild(){ var el=document.getElementById("buildTag"); if(el) el.textContent = "نسخة " + BUILD; }
 function checkBuild(){
   try {
@@ -702,7 +723,12 @@ var LEVEL_KEYS = [
   ["iz","ak","tj","sl","is","sb","hm","kb","hq"]
 ];
 var KEY_GOAL = { is: 500 };
-function goalOf(k){ return KEY_GOAL[k] || targetOf(); }
+function goalOf(k, s2){
+  s2 = s2 || sess;
+  var g = (state.goals2 || {})[k];
+  if (g && Number(g[s2]) > 0) return Number(g[s2]);
+  return KEY_GOAL[k] || targetOf();
+}
 function levelNow(){
   var st = state.start || state.today || todayKey();
   var t0 = new Date(st + "T00:00:00"), t1 = new Date(todayKey() + "T00:00:00");
@@ -780,7 +806,7 @@ function winsOf(p){
   return n;
 }
 function targetOf(){ return Number(state.target) || 100; }
-function dayGoal(){ var t=0; activeKeys().forEach(function(k){ t += goalOf(k)*2; }); return t; }
+function dayGoal(){ var t=0; activeKeys().forEach(function(k){ t += goalOf(k,"m") + goalOf(k,"e"); }); return t; }
 function pctOf(p){ var g = dayGoal(); return g ? Math.min(100, Math.round(dayTotal(p)*100/g)) : 0; }
 
 function setSync(m){ document.getElementById("syncLine").textContent = m || ""; }
@@ -866,7 +892,7 @@ function paintCards(){
     var long = (k === "ak" || k === "sl") ? " long" : "";
     html += '<div class="dcard" data-k="'+k+'">' +
       '<div class="dhead"><div class="t">'+DH[k].t+'</div>' +
-      '<div class="c" id="c_'+k+'">'+arNum(v)+'<small>من '+arNum(goal)+'</small></div></div>' +
+      '<div class="c" id="c_'+k+'">'+arNum(v)+'<small class="goalTap" data-k="'+k+'">من '+arNum(goal)+'</small></div></div>' +
       '<div class="dbar"><i id="b_'+k+'" style="width:'+pct+'%"></i></div>' +
       '<div class="dtxt'+long+'" id="t_'+k+'">'+DH[k].txt+'</div>' +
       ((k === "ak" || k === "sl") ? '<button class="more" data-more="'+k+'">اعرض النص كامل</button>' : '') +
@@ -1039,6 +1065,7 @@ function applyState(s){
     if (s.totals) state.totals = s.totals;
     stateFrozen = true;
   }
+  if (s.goals2) state.goals2 = s.goals2;
   if (s.audit) state.audit = s.audit;
   if (s.chars) state.chars = s.chars;
   localStorage.setItem("dd_state", JSON.stringify(state));
@@ -1087,7 +1114,7 @@ function queueWrite(q, onOk, onAuth, onFail){
 function paintCardOne(k){
   var v = me ? cnt(me, sess, k) : 0, goal = goalOf(k);
   var c = document.getElementById("c_" + k), b = document.getElementById("b_" + k);
-  if (c) c.innerHTML = arNum(v) + '<small>من ' + arNum(goal) + '</small>';
+  if (c) c.innerHTML = arNum(v) + '<small class="goalTap" data-k="' + k + '">من ' + arNum(goal) + '</small>';
   if (b) b.style.width = (goal ? Math.min(100, Math.round(v*100/goal)) : 0) + '%';
 }
 
@@ -1252,6 +1279,8 @@ document.getElementById("cards").addEventListener("click", function(e){
 
 document.getElementById("cards").addEventListener("click", function(e){
   if (e.target.closest("button") || e.target.closest("input")) return;
+  var gt = e.target.closest(".goalTap");
+  if (gt) { openGoalEditor(gt.getAttribute("data-k")); return; }
   var card = e.target.closest(".dcard");
   if (!card) return;
   openCounter(card.getAttribute("data-k"));
@@ -1282,6 +1311,40 @@ document.addEventListener("click", function(e){
   if (b) openDayEditor(b.getAttribute("data-day"));
 });
 
+var goalK = "";
+function openGoalEditor(k){
+  goalK = k;
+  document.getElementById("goalTitle").textContent = "هدف " + DH[k].t;
+  document.getElementById("goalM").value = String(goalOf(k, "m"));
+  document.getElementById("goalE").value = String(goalOf(k, "e"));
+  document.getElementById("goalErr").textContent = "";
+  document.getElementById("goalOverlay").classList.remove("hide");
+  try { history.pushState({panel:"goal"}, ""); } catch(e) {}
+}
+function closeGoalEditor(){
+  document.getElementById("goalOverlay").classList.add("hide");
+  goalK = "";
+}
+document.getElementById("goalClose").addEventListener("click", function(){ closeGoalEditor(); try { history.back(); } catch(e) {} });
+document.getElementById("goalSave").addEventListener("click", function(){
+  if (!goalK) return;
+  var m = Math.max(1, Math.round(Number(document.getElementById("goalM").value) || 0));
+  var e2 = Math.max(1, Math.round(Number(document.getElementById("goalE").value) || 0));
+  if (!m || !e2) { document.getElementById("goalErr").textContent = "اكتب رقم أكبر من صفر"; return; }
+  var k = goalK;
+  document.getElementById("goalErr").textContent = "بيتحفظ…";
+  apiWrite("setgoal=1&k=" + encodeURIComponent(k) + "&m=" + m + "&e=" + e2).then(function(s){
+    if (s && s.ok) {
+      if (s.goals2) state.goals2 = s.goals2;
+      applyState(s);
+      paintCards(); paintArena(); paintSess();
+      document.getElementById("goalErr").textContent = "اتحفظ ✓";
+      setTimeout(function(){ try { closeGoalEditor(); } catch(err) {} }, 600);
+    } else {
+      document.getElementById("goalErr").textContent = (s && s.msg) || "مفيش نت — جرب تاني";
+    }
+  });
+});
 function openDayEditor(d){
   editDay = d || todayKey();
   document.getElementById("dayDate").value = editDay;
